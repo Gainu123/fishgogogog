@@ -149,16 +149,24 @@
   <!-- Minimalist HUD -->
   <div id="hud" class="fixed inset-0 pointer-events-none hidden z-20 p-4 sm:p-5 flex flex-col justify-between">
     <div class="flex items-start justify-between gap-2">
-      <!-- Coin Balance (Top-Left) -->
-      <div id="coin-badge" class="panel-glass rounded-xl px-3 py-2 flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-300 shadow-lg">
-        <svg viewBox="0 0 36 36" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none">
-          <circle cx="18" cy="18" r="16" fill="#d97706" stroke="#fde68a" stroke-width="2.2"/>
-          <circle cx="18" cy="18" r="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
-          <path d="M9 18 C13 12, 21 12, 25 18 C21 24, 13 24, 9 18 Z" fill="#fef08a" stroke="#92400e" stroke-width="1.2"/>
-          <path d="M24 18 L28 14 L27 18 L28 22 Z" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
-          <circle cx="13" cy="17" r="1.2" fill="#78350f"/>
-        </svg>
-        <span id="coin-amount">0</span>
+      <!-- Coin Balance & Small Hunger Bar (Top-Left) -->
+      <div class="flex flex-col gap-1.5">
+        <div id="coin-badge" class="panel-glass rounded-xl px-3 py-2 flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-300 shadow-lg w-fit">
+          <svg viewBox="0 0 36 36" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none">
+            <circle cx="18" cy="18" r="16" fill="#d97706" stroke="#fde68a" stroke-width="2.2"/>
+            <circle cx="18" cy="18" r="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
+            <path d="M9 18 C13 12, 21 12, 25 18 C21 24, 13 24, 9 18 Z" fill="#fef08a" stroke="#92400e" stroke-width="1.2"/>
+            <path d="M24 18 L28 14 L27 18 L28 22 Z" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
+            <circle cx="13" cy="17" r="1.2" fill="#78350f"/>
+          </svg>
+          <span id="coin-amount">0</span>
+        </div>
+        <div id="hunger-wrap" class="panel-glass rounded-lg px-2.5 py-1.5 flex items-center gap-2 w-36 shadow">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-orange-300 shrink-0">Голод</span>
+          <div class="w-full h-1.5 rounded-full bg-black/70 overflow-hidden border border-orange-400/30">
+            <div id="hunger-fill" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
       </div>
 
       <div class="flex items-start gap-2">
@@ -185,6 +193,11 @@
 
     <!-- Center Interaction Prompt -->
     <div id="interact-prompt" class="self-center mb-16 px-4 py-2 rounded-lg bg-black/80 border border-amber-300/45 text-stone-100 text-sm font-semibold shadow-2xl hidden">
+    </div>
+
+    <!-- Red Starving Warning (stays until hunger restored) -->
+    <div id="hunger-warning" class="fixed bottom-20 sm:bottom-14 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-red-950/90 border border-red-500/80 text-red-400 text-xs sm:text-sm font-extrabold tracking-wide shadow-2xl pointer-events-none hidden z-30">
+      вы хотите есть поешьте что нибудь
     </div>
 
     <!-- Bottom Hotbar (Desktop only) -->
@@ -262,13 +275,13 @@
     </div>
   </div>
 
-  <!-- 6-Slot Minimalist Inventory Modal -->
+  <!-- Minimalist Inventory Modal -->
   <div id="inventory-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="panel-glass rounded-2xl p-6 w-full max-w-2xl">
       <div class="flex items-center justify-between border-b border-stone-700/70 pb-3.5 mb-4">
         <div>
           <h2 class="text-xl font-extrabold tracking-wide text-stone-100">ИНВЕНТАРЬ</h2>
-          <p class="text-xs text-stone-400">6 ячеек</p>
+          <p class="text-xs text-stone-400">Предметы стакаются</p>
         </div>
         <button id="close-inv-btn" class="px-3 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-stone-600 text-xs font-semibold text-stone-200 cursor-pointer">
           Закрыть [O]
@@ -276,11 +289,11 @@
       </div>
 
       <div id="bait-prompt-banner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-emerald-950/85 border border-emerald-500/60 text-emerald-200 text-xs font-semibold flex items-center justify-between">
-        <span>Выберите банку червей, чтобы насадить наживку</span>
+        <span>Выберите банку червей или кукурузу, чтобы насадить наживку</span>
         <button id="cancel-bait-btn" class="px-2.5 py-1 rounded bg-emerald-900 hover:bg-emerald-800 border border-emerald-500/40 text-emerald-100 cursor-pointer">Отмена</button>
       </div>
 
-      <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+      <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 max-h-[62vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
@@ -312,6 +325,20 @@
     </div>
   </div>
 
+  <!-- NPC Canteen Cashier Dialogue Modal -->
+  <div id="canteen-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="panel-glass rounded-2xl p-6 w-full max-w-md border border-amber-400/40">
+      <div class="flex items-center justify-between border-b border-stone-700/70 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold tracking-wide text-amber-200">Пельмень Матяшова</h3>
+          <p class="text-[11px] text-stone-400">Столовая</p>
+        </div>
+      </div>
+      <p id="canteen-text" class="text-sm text-stone-100 leading-relaxed mb-5"></p>
+      <div id="canteen-choices" class="flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. SVG ICONS
@@ -331,6 +358,31 @@
           <path d="M18 18 H46 L48 50 Q48 54 44 54 H20 Q16 54 16 50 Z" fill="rgba(120, 72, 42, 0.55)" stroke="#d6b27c" stroke-width="2"/>
           <path d="M22 36 C26 30, 30 42, 35 35 C38 30, 41 38, 43 34" stroke="#f59e0b" stroke-width="3"/>
           <path d="M21 44 C26 40, 31 48, 37 43 C40 41, 42 45, 44 43" stroke="#fb923c" stroke-width="2.8"/>
+        </svg>`,
+      corn: `
+        <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="32" cy="32" rx="11" ry="20" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <path d="M23 26 H41 M21 32 H43 M23 38 H41 M25 44 H39 M25 20 H39" stroke="#ca8a04" stroke-width="1.6"/>
+          <path d="M32 14 V50 M27 16 V48 M37 16 V48" stroke="#ca8a04" stroke-width="1.4"/>
+          <path d="M22 50 C16 40, 18 28, 22 24" stroke="#22c55e" stroke-width="3.2"/>
+          <path d="M42 50 C48 40, 46 28, 42 24" stroke="#22c55e" stroke-width="3.2"/>
+        </svg>`,
+      okroshka: `
+        <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 30 H52 C52 46, 42 52, 32 52 C22 52, 12 46, 12 30 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+          <ellipse cx="32" cy="30" rx="20" ry="6" fill="#ecfccb" stroke="#84cc16" stroke-width="1.8"/>
+          <circle cx="24" cy="30" r="2.6" fill="#22c55e"/>
+          <circle cx="34" cy="29" r="2.4" fill="#f87171"/>
+          <circle cx="40" cy="31" r="2.2" fill="#facc15"/>
+          <line x1="42" y1="16" x2="36" y2="28" stroke="#cbd5e1" stroke-width="3"/>
+        </svg>`,
+      redbull: `
+        <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="21" y="10" width="22" height="44" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+          <rect x="21" y="10" width="11" height="44" rx="2" fill="#e2e8f0"/>
+          <rect x="21" y="10" width="22" height="5" rx="1" fill="#94a3b8"/>
+          <circle cx="32" cy="32" r="6" fill="#facc15"/>
+          <path d="M26 32 H38" stroke="#dc2626" stroke-width="3"/>
         </svg>`,
       okun: `
         <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
@@ -825,6 +877,52 @@
           addNoise(ctx, s, 3000, 0.22);
         }, 1, 2);
         return new THREE.MeshStandardMaterial({ ...pbr, bumpScale: 0.05, roughness: 0.85 });
+      },
+
+      canteenSign() {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillRect(0, 0, 1024, 256);
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(14, 14, 996, 228);
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = '900 76px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ПЕЛЬМЕНЬ МАТЯШОВА', 512, 132);
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = maxAniso;
+        return new THREE.MeshBasicMaterial({ map: tex });
+      },
+
+      manure() {
+        const pbr = createPBRPair(512, (ctx, s) => {
+          ctx.fillStyle = '#3b2514';
+          ctx.fillRect(0, 0, s, s);
+          for (let i = 0; i < 4500; i++) {
+            ctx.fillStyle = i % 3 === 0 ? '#2b1a0c' : i % 3 === 1 ? '#4e331c' : '#5e4324';
+            ctx.beginPath();
+            ctx.arc(Math.random() * s, Math.random() * s, 2 + Math.random() * 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          for (let i = 0; i < 180; i++) {
+            ctx.strokeStyle = 'rgba(180, 152, 86, 0.45)';
+            ctx.lineWidth = 2;
+            const sx = Math.random() * s, sy = Math.random() * s;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + (Math.random() - 0.5) * 32, sy + (Math.random() - 0.5) * 32);
+            ctx.stroke();
+          }
+        }, (ctx, s) => {
+          ctx.fillStyle = '#808080';
+          ctx.fillRect(0, 0, s, s);
+          addNoise(ctx, s, 6000, 0.4);
+        }, 2, 2);
+        return new THREE.MeshStandardMaterial({ ...pbr, bumpScale: 0.14, roughness: 0.96 });
       }
     };
 
@@ -854,6 +952,15 @@
           if (!_chk() || typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 10000) return false;
           const next = (_a ^ _k) + Math.floor(n);
           _a = next ^ _k;
+          _s = ((_a * 31) ^ 0x5a3c) >>> 0;
+          _sync();
+          return true;
+        },
+        spend(n) {
+          if (!_chk() || typeof n !== 'number' || !Number.isFinite(n) || n < 0) return false;
+          const cur = _a ^ _k;
+          if (cur < n) return false;
+          _a = (cur - Math.floor(n)) ^ _k;
           _s = ((_a * 31) ^ 0x5a3c) >>> 0;
           _sync();
           return true;
@@ -903,8 +1010,13 @@
               c: _v.get(),
               r: state.hasRod ? 1 : 0,
               w: state.hasWormsJar ? 1 : 0,
-              wc: _clampInt(state.wormsCount, 50),
+              wc: _clampInt(state.wormsCount, 999),
               rw: state.rodHasWorm ? 1 : 0,
+              rb: state.rodBaitType || '',
+              co: _clampInt(state.cornCount, 999),
+              ok: _clampInt(state.okroshkaCount, 999),
+              rbc: _clampInt(state.redbullCount, 999),
+              hu: Math.max(0, Math.min(100, Math.round(state.hunger))),
               b: state.bikeBought ? 1 : 0,
               f: {
                 okun: _clampInt(state.fishCounts.okun, 999),
@@ -933,8 +1045,13 @@
             _v.set(_clampInt(d.c, 1000000));
             state.hasRod = d.r === 1;
             state.hasWormsJar = d.w === 1;
-            state.wormsCount = _clampInt(d.wc, 50);
+            state.wormsCount = _clampInt(d.wc, 999);
             state.rodHasWorm = d.rw === 1;
+            state.rodBaitType = d.rb === 'corn' ? 'corn' : (d.rb === 'worm' || d.rw === 1 ? 'worm' : null);
+            state.cornCount = _clampInt(d.co, 999);
+            state.okroshkaCount = _clampInt(d.ok, 999);
+            state.redbullCount = _clampInt(d.rbc, 999);
+            state.hunger = typeof d.hu === 'number' && Number.isFinite(d.hu) ? Math.max(0, Math.min(100, d.hu)) : 100;
             state.bikeBought = d.b === 1;
             if (d.f && typeof d.f === 'object') {
               state.fishCounts.okun = _clampInt(d.f.okun, 999);
@@ -964,8 +1081,16 @@
       hasRod: false,
       hasWormsJar: false,
       wormsCount: 5,
+      cornCount: 0,
+      okroshkaCount: 0,
+      redbullCount: 0,
       rodHasWorm: false,
+      rodBaitType: null,
       rodEquipped: false,
+      hunger: 100,
+      redbullFreezeTimer: 0,
+      diggingManure: false,
+      digManureTimer: 0,
       bikeBought: false,
       ridingBike: false,
       bikeSpeed: 0,
@@ -997,7 +1122,7 @@
     scene.background = new THREE.Color(0x1a1512);
     scene.fog = new THREE.FogExp2(0x1a1512, 0.032);
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.08, 220);
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.08, 260);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1101,7 +1226,7 @@
     }
 
     // Procedural Sky Dome Shader
-    const skyGeo = new THREE.SphereGeometry(140, 32, 20);
+    const skyGeo = new THREE.SphereGeometry(180, 32, 20);
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       uniforms: {
@@ -1539,6 +1664,7 @@
     let bikeObj, bikeSteerPivot, bikeWheelFront, bikeWheelRear, bikeCrankPivot;
     const lakeCenter = { x: 0, z: -26 };
     const bigLakeCenter = { x: 54, z: -48 };
+    const canteenCenter = { x: 92, z: -6 };
 
     function terrainHeight(x, z) {
       const dx = (x - lakeCenter.x) / 13.5;
@@ -1562,14 +1688,14 @@
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
       sun.shadow.bias = -0.0005;
-      sun.shadow.camera.left = -82;
-      sun.shadow.camera.right = 82;
-      sun.shadow.camera.top = 82;
-      sun.shadow.camera.bottom = -82;
+      sun.shadow.camera.left = -105;
+      sun.shadow.camera.right = 115;
+      sun.shadow.camera.top = 90;
+      sun.shadow.camera.bottom = -90;
       const hemi = new THREE.HemisphereLight(0xaad4ff, 0x4b6e35, 0.75);
       exteriorGroup.add(sun, hemi);
 
-      const terrainGeo = new THREE.PlaneGeometry(240, 240, 128, 128);
+      const terrainGeo = new THREE.PlaneGeometry(300, 260, 128, 128);
       terrainGeo.rotateX(-Math.PI / 2);
       const posAttr = terrainGeo.attributes.position;
       for (let i = 0; i < posAttr.count; i++) {
@@ -1603,6 +1729,37 @@
         label: '[E] Зайти домой',
         maxDist: 3.4,
         onInteract: () => transitionTo('interior')
+      });
+
+      // Manure Pile behind the house
+      const manureMat = Materials.manure();
+      const manureGroup = new THREE.Group();
+      manureGroup.position.set(0, 0, 16.5);
+      const mBase = new THREE.Mesh(new THREE.ConeGeometry(2.35, 1.55, 16), manureMat);
+      mBase.position.y = 0.72; mBase.scale.set(1.22, 0.92, 1.0);
+      mBase.castShadow = true; mBase.receiveShadow = true;
+      const mHit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 14, 12), manureMat);
+      mHit.position.set(0, 0.58, 0); mHit.scale.set(1.3, 0.68, 1.1);
+      mHit.castShadow = true; mHit.receiveShadow = true;
+      manureGroup.add(mBase, mHit);
+      [
+        [-1.3, 0.28, 0.8, 0.48], [1.4, 0.24, 0.6, 0.44], [0.4, 0.34, 1.2, 0.4],
+        [-0.8, 0.32, -1.1, 0.45], [0.9, 0.22, -1.0, 0.38], [0.2, 1.15, 0.1, 0.45],
+        [-0.6, 0.85, 0.5, 0.36], [0.7, 0.82, -0.3, 0.35], [-1.7, 0.18, -0.2, 0.32]
+      ].forEach(([cx, cy, cz, r]) => {
+        const lump = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), manureMat);
+        lump.position.set(cx, cy, cz); lump.scale.set(1.2, 0.72, 1.05);
+        lump.castShadow = true; lump.receiveShadow = true;
+        manureGroup.add(lump);
+      });
+      exteriorGroup.add(manureGroup);
+      addCollider(exteriorColliders, -1.5, 1.5, 15.1, 17.9);
+      interactables.push({
+        mesh: mHit,
+        group: 'exterior',
+        label: '[E] Порыться в навозе (50% шанс червя)',
+        maxDist: 3.6,
+        onInteract: () => startDigManure()
       });
 
       // Soviet Green Bicycle
@@ -1879,7 +2036,132 @@
       const pathBigLake = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 62), pathMat);
       pathBigLake.rotation.x = -Math.PI / 2; pathBigLake.rotation.z = -1.03;
       pathBigLake.position.set(27, 0.032, -16.5); pathBigLake.receiveShadow = true;
-      exteriorGroup.add(pathMain, pathGarage, pathBigLake);
+      // New far dirt footpath leading to Canteen "Пельмень Матяшова"
+      const pathCanteen = new THREE.Mesh(new THREE.PlaneGeometry(90, 2.8), pathMat);
+      pathCanteen.rotation.x = -Math.PI / 2;
+      pathCanteen.position.set(45, 0.031, -6); pathCanteen.receiveShadow = true;
+      exteriorGroup.add(pathMain, pathGarage, pathBigLake, pathCanteen);
+
+      // =====================================================================
+      // CANTEEN "ПЕЛЬМЕНЬ МАТЯШОВА" (far east)
+      // =====================================================================
+      const cx = canteenCenter.x;
+      const cz = canteenCenter.z;
+      const canteenFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 9), Materials.woodFloor());
+      canteenFloor.rotation.x = -Math.PI / 2; canteenFloor.position.set(cx, 0.04, cz); canteenFloor.receiveShadow = true;
+      exteriorGroup.add(canteenFloor);
+
+      const cWallMat = new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.85 });
+      const cRoofMat = new THREE.MeshStandardMaterial({ color: 0x8b261d, roughness: 0.78 });
+      const cTrimMat = new THREE.MeshStandardMaterial({ color: 0x5c361e, roughness: 0.72 });
+      // Back, North, South walls
+      addBox(exteriorGroup, 0.3, 3.8, 9.0, cWallMat, cx + 4.85, 1.9, cz, exteriorColliders);
+      addBox(exteriorGroup, 10.0, 3.8, 0.3, cWallMat, cx, 1.9, cz - 4.35, exteriorColliders);
+      addBox(exteriorGroup, 10.0, 3.8, 0.3, cWallMat, cx, 1.9, cz + 4.35, exteriorColliders);
+      // Front wall with wide entrance doorway on West side (facing path)
+      addBox(exteriorGroup, 0.3, 3.8, 3.0, cWallMat, cx - 4.85, 1.9, cz - 3.0, exteriorColliders);
+      addBox(exteriorGroup, 0.3, 3.8, 3.0, cWallMat, cx - 4.85, 1.9, cz + 3.0, exteriorColliders);
+      addBox(exteriorGroup, 0.3, 1.0, 3.2, cWallMat, cx - 4.85, 3.3, cz);
+      // Roof & Warm Sign
+      const cRoof = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.45, 9.8), cRoofMat);
+      cRoof.position.set(cx, 4.02, cz); cRoof.castShadow = true;
+      exteriorGroup.add(cRoof);
+      const cSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.5), Materials.canteenSign());
+      cSign.position.set(cx - 5.05, 4.9, cz); cSign.rotation.y = -Math.PI / 2;
+      exteriorGroup.add(cSign);
+      const cSignBack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.62, 6.96), cTrimMat);
+      cSignBack.position.set(cx - 4.95, 4.9, cz);
+      exteriorGroup.add(cSignBack);
+      const cLight = new THREE.PointLight(0xffe0a3, 1.35, 16);
+      cLight.position.set(cx, 3.2, cz);
+      exteriorGroup.add(cLight);
+
+      // Tables & Chairs + Flowers inside Canteen
+      const makeFlowerPot = (fx, fy, fz, col) => {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.22, 10), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
+        pot.position.set(fx, fy + 0.11, fz);
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.9 }));
+        leaf.position.set(fx, fy + 0.26, fz);
+        const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }));
+        bloom.position.set(fx, fy + 0.38, fz);
+        exteriorGroup.add(pot, leaf, bloom);
+      };
+      [[cx - 1.8, cz - 2.4, 0xf43f5e], [cx - 1.8, cz + 2.4, 0xfacc15]].forEach(([tx, tz, fcol]) => {
+        addBox(exteriorGroup, 1.3, 0.78, 1.3, woodMat, tx, 0.39, tz, exteriorColliders);
+        addBox(exteriorGroup, 0.45, 0.46, 0.45, cTrimMat, tx - 0.95, 0.23, tz);
+        addBox(exteriorGroup, 0.45, 0.46, 0.45, cTrimMat, tx + 0.95, 0.23, tz);
+        makeFlowerPot(tx, 0.78, tz, fcol);
+      });
+      makeFlowerPot(cx - 5.4, 0, cz - 2.0, 0xf472b6);
+      makeFlowerPot(cx - 5.4, 0, cz + 2.0, 0xa855f7);
+
+      // Order Counter
+      addBox(exteriorGroup, 1.1, 1.05, 4.8, cTrimMat, cx + 2.2, 0.525, cz, exteriorColliders);
+
+      // NPC Cashier Boy (~12 y.o., chubby ~90 kg, round body, hair down to eyebrows)
+      const boyGroup = new THREE.Group();
+      boyGroup.position.set(cx + 3.35, 0, cz);
+      boyGroup.rotation.y = -Math.PI / 2;
+
+      const bSkinMat = new THREE.MeshStandardMaterial({ color: 0xf1c7a4, roughness: 0.65 });
+      const bHairMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.92 });
+      const bShirtMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.8 });
+      const bApronMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+      const bPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+
+      [-0.18, 0.18].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.11, 0.62, 12), bPantsMat);
+        leg.position.set(lx, 0.31, 0); leg.castShadow = true;
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.24), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+        shoe.position.set(lx, 0.04, 0.04);
+        boyGroup.add(leg, shoe);
+      });
+      const bTorso = new THREE.Group();
+      bTorso.position.set(0, 0.62, 0);
+      // Round ~90kg belly
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 16), bShirtMat);
+      belly.scale.set(1.06, 1.02, 0.96); belly.position.set(0, 0.36, 0.04); belly.castShadow = true;
+      const apron = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 0.06), bApronMat);
+      apron.position.set(0, 0.28, 0.42);
+      // Chubby arms
+      [-0.46, 0.46].forEach((ax) => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.46, 10), bShirtMat);
+        arm.position.set(ax, 0.36, 0.04); arm.rotation.z = ax < 0 ? 0.24 : -0.24; arm.castShadow = true;
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), bSkinMat);
+        hand.position.set(ax * 1.12, 0.12, 0.08);
+        bTorso.add(arm, hand);
+      });
+      // Round head with thick hair down to eyebrows
+      const bHeadGroup = new THREE.Group();
+      bHeadGroup.position.set(0, 0.88, 0.02);
+      const bHead = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 16), bSkinMat);
+      bHead.scale.set(1.08, 0.98, 1.0); bHead.castShadow = true;
+      const bHairDome = new THREE.Mesh(new THREE.SphereGeometry(0.212, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.54), bHairMat);
+      bHairDome.scale.set(1.08, 1.02, 1.04); bHairDome.position.set(0, 0.02, -0.01);
+      // Heavy bangs down to eyebrows
+      const bBangs = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.10), bHairMat);
+      bBangs.position.set(0, 0.095, 0.175);
+      // Eyes right under bangs
+      [-0.072, 0.072].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.CircleGeometry(0.022, 10), new THREE.MeshBasicMaterial({ color: 0x09090b }));
+        eye.position.set(ex, 0.018, 0.198);
+        bHeadGroup.add(eye);
+      });
+      const bSmile = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.008, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7c2d12 }));
+      bSmile.rotation.z = Math.PI; bSmile.position.set(0, -0.06, 0.185);
+      bHeadGroup.add(bHead, bHairDome, bBangs, bSmile);
+      bTorso.add(belly, apron, bHeadGroup);
+      boyGroup.add(bTorso);
+      exteriorGroup.add(boyGroup);
+      window.__canteenBoyTorso = bTorso;
+
+      interactables.push({
+        mesh: belly,
+        group: 'exterior',
+        label: '[E] Поговорить (Пельмень Матяшова)',
+        maxDist: 4.4,
+        onInteract: () => openCanteenDialogue()
+      });
 
       const waterGeo = new THREE.PlaneGeometry(26, 18, 96, 96);
       waterMat = new THREE.ShaderMaterial({
@@ -2202,7 +2484,7 @@
           interiorGroup.visible = false;
           exteriorGroup.visible = true;
           scene.background = new THREE.Color(0x8ec5e8);
-          scene.fog = new THREE.FogExp2(0xd9ccb2, 0.011);
+          scene.fog = new THREE.FogExp2(0xd9ccb2, 0.009);
           camera.position.set(0, 1.7, 3.8);
           state.yaw = 0; state.pitch = 0;
         } else {
@@ -2230,10 +2512,25 @@
       } else {
         rodLabel.textContent = 'Удочка (нет)';
       }
+
+      const hungerFill = document.getElementById('hunger-fill');
+      const hungerWarn = document.getElementById('hunger-warning');
+      if (hungerFill) {
+        hungerFill.style.width = `${Math.round(state.hunger)}%`;
+        hungerFill.className = state.redbullFreezeTimer > 0
+          ? 'h-full bg-gradient-to-r from-sky-400 to-cyan-200 transition-all duration-150'
+          : state.hunger <= 0
+            ? 'h-full bg-red-600 transition-all duration-150'
+            : 'h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-150';
+      }
+      if (hungerWarn) {
+        hungerWarn.classList.toggle('hidden', state.hunger > 0);
+      }
     }
 
     function getZoneName() {
       if (state.location === 'exterior') {
+        if (Math.hypot(camera.position.x - canteenCenter.x, camera.position.z - canteenCenter.z) < 8.5) return 'Пельмень Матяшова';
         if (Math.hypot(camera.position.x - bigLakeCenter.x, camera.position.z - bigLakeCenter.z) < 20) return 'Большое озеро';
         if (camera.position.z < -12) return 'Озеро';
         if (camera.position.x < -4.8 && camera.position.z > 0) return 'Гараж';
@@ -2256,6 +2553,79 @@
     const dadModal = document.getElementById('dad-modal');
     const dadText = document.getElementById('dad-text');
     const dadChoices = document.getElementById('dad-choices');
+    const canteenModal = document.getElementById('canteen-modal');
+    const canteenText = document.getElementById('canteen-text');
+    const canteenChoices = document.getElementById('canteen-choices');
+
+    function startDigManure() {
+      if (state.diggingManure || state.ridingBike) return;
+      state.diggingManure = true;
+      state.digManureTimer = 1.65;
+      leftArmGroup.visible = true;
+      if (state.rodEquipped) fpRodGroup.visible = false;
+      showToast('Вы роетесь руками в навозе...', 'amber');
+    }
+
+    function openCanteenDialogue() {
+      if (!state.started || state.inventoryOpen || state.dialogueOpen) return;
+      state.dialogueOpen = true;
+      document.exitPointerLock?.();
+      canteenModal.classList.remove('hidden');
+      canteenModal.classList.add('flex');
+      canteenText.textContent = 'вам дать меню?';
+      canteenChoices.innerHTML = '';
+
+      const yesBtn = document.createElement('button');
+      yesBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-400/50 text-sm font-semibold text-amber-100 cursor-pointer transition';
+      yesBtn.textContent = 'да';
+      yesBtn.onclick = () => renderCanteenMenu();
+      canteenChoices.appendChild(yesBtn);
+
+      const exitBtn = document.createElement('button');
+      exitBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-700/80 border border-stone-600/60 text-sm font-semibold text-stone-200 cursor-pointer transition';
+      exitBtn.textContent = 'Уйти';
+      exitBtn.onclick = () => closeCanteenDialogue();
+      canteenChoices.appendChild(exitBtn);
+    }
+
+    function renderCanteenMenu() {
+      canteenText.textContent = 'ознокомтись';
+      canteenChoices.innerHTML = '';
+
+      const items = [
+        { label: 'кукуруза - 30 рыб монет', price: 30, buy: () => { state.cornCount += 1; showToast('Куплена кукуруза!', 'green'); } },
+        { label: 'окрошка - 60 рыб монет', price: 60, buy: () => { state.okroshkaCount += 1; showToast('Куплена окрошка!', 'green'); } },
+        { label: 'энергетик Red Bull - 90 монет', price: 90, buy: () => { state.redbullCount += 1; showToast('Куплен Red Bull!', 'green'); } }
+      ];
+      items.forEach((it) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/30 hover:bg-emerald-700/50 border border-emerald-400/50 text-sm font-semibold text-emerald-100 cursor-pointer transition flex justify-between items-center';
+        btn.innerHTML = `<span>${it.label}</span><span class="text-xs text-amber-300">Купить</span>`;
+        btn.onclick = () => {
+          if (!_v.spend(it.price)) {
+            showToast('Не хватает монет!', 'red');
+            return;
+          }
+          it.buy();
+          _SAVE.save();
+          Sound.pickup();
+        };
+        canteenChoices.appendChild(btn);
+      });
+
+      const exitBtn = document.createElement('button');
+      exitBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-700/80 border border-stone-600/60 text-sm font-semibold text-stone-200 cursor-pointer transition';
+      exitBtn.textContent = 'Закрыть';
+      exitBtn.onclick = () => closeCanteenDialogue();
+      canteenChoices.appendChild(exitBtn);
+    }
+
+    function closeCanteenDialogue() {
+      state.dialogueOpen = false;
+      canteenModal.classList.add('hidden');
+      canteenModal.classList.remove('flex');
+      if (!isTouchDevice) renderer.domElement.requestPointerLock?.();
+    }
 
     function openDadDialogue() {
       if (!state.started || state.inventoryOpen || state.dialogueOpen) return;
@@ -2423,9 +2793,15 @@
 
     function renderInventory() {
       baitBanner.classList.toggle('hidden', !state.selectingBait);
+      const baitSub = state.rodHasWorm
+        ? (state.rodBaitType === 'corn' ? 'Наживка: кукуруза' : 'Наживка: червь')
+        : 'Без наживки';
       const slots = [
-        state.hasRod ? { id: 'rod', title: 'Удочка', icon: Icons.rod, sub: state.rodHasWorm ? 'Наживка готова' : 'Без наживки', subColor: state.rodHasWorm ? 'text-emerald-300' : 'text-amber-300/80', canBait: !state.rodHasWorm } : null,
+        state.hasRod ? { id: 'rod', title: 'Удочка', icon: Icons.rod, sub: baitSub, subColor: state.rodHasWorm ? 'text-emerald-300' : 'text-amber-300/80', canBait: !state.rodHasWorm } : null,
         state.hasWormsJar ? { id: 'worms', title: 'Банка червей', icon: Icons.worms, sub: `Осталось: ${state.wormsCount}`, subColor: state.wormsCount > 0 ? 'text-stone-300' : 'text-red-400', badge: state.wormsCount } : null,
+        state.cornCount > 0 ? { id: 'corn', title: 'Кукуруза', icon: Icons.corn, sub: 'На карпа (2 озеро)', subColor: 'text-yellow-300', badge: state.cornCount } : null,
+        state.okroshkaCount > 0 ? { id: 'okroshka', title: 'Окрошка', icon: Icons.okroshka, sub: '+80% голода', subColor: 'text-lime-300', badge: state.okroshkaCount, canDrink: true } : null,
+        state.redbullCount > 0 ? { id: 'redbull', title: 'Red Bull', icon: Icons.redbull, sub: '50% + 2 мин', subColor: 'text-sky-300', badge: state.redbullCount, canDrink: true } : null,
         state.fishCounts.okun > 0 ? { id: 'okun', title: 'Окунь', icon: Icons.okun, sub: 'Улов', subColor: 'text-sky-300', badge: state.fishCounts.okun } : null,
         state.fishCounts.karas > 0 ? { id: 'karas', title: 'Карась', icon: Icons.karas, sub: 'Улов', subColor: 'text-amber-300', badge: state.fishCounts.karas } : null,
         state.fishCounts.karp > 0 ? { id: 'karp', title: 'Карп', icon: Icons.karp, sub: 'Улов', subColor: 'text-orange-300', badge: state.fishCounts.karp } : null,
@@ -2449,10 +2825,26 @@
             if (state.wormsCount <= 0) { showToast('Черви закончились', 'red'); return; }
             state.wormsCount -= 1;
             state.rodHasWorm = true;
+            state.rodBaitType = 'worm';
             state.selectingBait = false;
             _SAVE.save();
             Sound.bait();
             showToast('Червь насажен на удочку', 'green');
+            renderInventory();
+            updateHUD();
+          };
+        }
+        if (state.selectingBait && slot.id === 'corn') {
+          el.classList.add('bait-target');
+          el.onclick = () => {
+            if (state.cornCount <= 0) { showToast('Кукуруза закончилась', 'red'); return; }
+            state.cornCount -= 1;
+            state.rodHasWorm = true;
+            state.rodBaitType = 'corn';
+            state.selectingBait = false;
+            _SAVE.save();
+            Sound.bait();
+            showToast('Кукуруза насажена на удочку (на карпа во 2 озере)', 'green');
             renderInventory();
             updateHUD();
           };
@@ -2466,15 +2858,37 @@
             <div class="font-bold text-stone-100 text-sm">${slot.title}</div>
             <div class="text-xs font-medium ${slot.subColor}">${slot.sub}</div>
           </div>
-          ${slot.canBait ? `<button data-bait="1" class="mt-2 w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/70 text-xs font-bold text-white cursor-pointer">Насадить червя</button>` : ''}
+          ${slot.canBait ? `<button data-bait="1" class="mt-2 w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/70 text-xs font-bold text-white cursor-pointer">Насадить наживку</button>` : ''}
+          ${slot.canDrink ? `<button data-drink="${slot.id}" class="mt-2 w-full py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 border border-sky-400/70 text-xs font-bold text-white cursor-pointer">Выпить</button>` : ''}
         `;
         const bBtn = el.querySelector('[data-bait="1"]');
         if (bBtn) {
           bBtn.onclick = (e) => {
             e.stopPropagation();
-            if (!state.hasWormsJar) { showToast('Нет банки с червями', 'red'); return; }
+            if (!state.hasWormsJar && state.cornCount <= 0) { showToast('Нет наживки (черви или кукуруза)', 'red'); return; }
             state.selectingBait = true;
             renderInventory();
+          };
+        }
+        const dBtn = el.querySelector('[data-drink]');
+        if (dBtn) {
+          dBtn.onclick = (e) => {
+            e.stopPropagation();
+            const type = dBtn.getAttribute('data-drink');
+            if (type === 'okroshka' && state.okroshkaCount > 0) {
+              state.okroshkaCount -= 1;
+              state.hunger = Math.min(100, state.hunger + 80);
+              showToast('Вы выпили окрошку (+80% голода)', 'green');
+            } else if (type === 'redbull' && state.redbullCount > 0) {
+              state.redbullCount -= 1;
+              state.hunger = Math.max(state.hunger, 50);
+              state.redbullFreezeTimer = 120;
+              showToast('Вы выпили Red Bull! Голод не тратится 2 минуты', 'green');
+            }
+            Sound.pickup();
+            _SAVE.save();
+            renderInventory();
+            updateHUD();
           };
         }
         invGrid.appendChild(el);
@@ -2488,7 +2902,7 @@
       if (state.location !== 'exterior' || !state.rodEquipped || state.fishingPhase !== 'idle' || state.ridingBike) return;
       const nearBigLake = Math.hypot(camera.position.x - bigLakeCenter.x, camera.position.z - bigLakeCenter.z) < 20 && camera.position.z < -12;
       if (!nearBigLake && camera.position.z > -11.5) { showToast('Подойдите ближе к озеру', 'amber'); return; }
-      if (!state.rodHasWorm) { showToast('Насадите червя в инвентаре [O]', 'red'); return; }
+      if (!state.rodHasWorm) { showToast('Насадите наживку в инвентаре [O]', 'red'); return; }
 
       const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, state.yaw, 0));
       state.castTargetPos.set(camera.position.x + forward.x * 6.5, -0.15, camera.position.z + forward.z * 6.5);
@@ -2501,6 +2915,15 @@
       state.fishingPhase = 'cast';
       state.castAnim = 0.001;
       Sound.cast();
+
+      // Corn ONLY gets bites in the 2nd (Big) lake
+      if (state.rodBaitType === 'corn' && !nearBigLake) {
+        showToast('На кукурузу здесь не клюёт (только во 2 озере)', 'amber');
+        updateHUD();
+        clearTimeout(state.biteTimerId);
+        return;
+      }
+
       showToast('Поплавок в воде — поклёвка через 10 сек', 'amber');
       updateHUD();
 
@@ -2530,7 +2953,10 @@
 
       if (state.fishingPhase === 'bite' && !silent) {
         const atBigLake = Math.hypot(camera.position.x - bigLakeCenter.x, camera.position.z - bigLakeCenter.z) < 20;
-        if (atBigLake) {
+        if (state.rodBaitType === 'corn' && atBigLake) {
+          state.fishCounts.karp += 1;
+          showToast('Пойман: Карп', 'green');
+        } else if (atBigLake) {
           const pool = [
             { k: 'karp', name: 'Карп' },
             { k: 'plotva', name: 'Плотва' },
@@ -2548,10 +2974,11 @@
           showToast('Пойман: Карась', 'green');
         }
         state.rodHasWorm = false;
+        state.rodBaitType = null;
         _SAVE.save();
         Sound.catchFish();
       } else if (state.fishingPhase === 'cast' && !silent) {
-        showToast('Слишком рано. Червь остался на крючке.', 'amber');
+        showToast('Слишком рано. Наживка осталась на крючке.', 'amber');
       }
       state.fishingPhase = 'idle';
       updateHUD();
@@ -2836,7 +3263,7 @@
         if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) return true;
       }
       if (state.location === 'exterior') {
-        if (z < -68 || z > 32 || x < -38 || x > 80) return true;
+        if (z < -68 || z > 32 || x < -38 || x > 108) return true;
         // Prevent walking into Small Lake (allow wooden pier)
         const onPier = Math.abs(x) < 1.0 && z <= -14.2 && z >= -18.9;
         const dx = (x - lakeCenter.x) / 12.6;
@@ -2862,11 +3289,17 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
+      const starveSway = state.started && state.hunger <= 0;
       camera.rotation.order = 'YXZ';
-      camera.rotation.y = state.yaw;
-      camera.rotation.x = state.pitch;
+      camera.rotation.y = state.yaw + (starveSway ? Math.sin(t * 2.7) * 0.014 : 0);
+      camera.rotation.x = state.pitch + (starveSway ? Math.cos(t * 3.1) * 0.011 : 0);
+      camera.rotation.z = starveSway ? Math.sin(t * 1.9) * 0.016 : 0;
 
       if (state.started && !state.inventoryOpen && !state.dialogueOpen) {
+        if (state.redbullFreezeTimer > 0) {
+          state.redbullFreezeTimer = Math.max(0, state.redbullFreezeTimer - dt);
+        }
+
         const list = state.location === 'interior' ? interiorColliders : exteriorColliders;
         if (state.ridingBike && bikeObj) {
           const gas = state.keys['KeyW'] || state.bikeTouch.gas;
@@ -2880,6 +3313,10 @@
           if (brake && state.bikeSpeed <= 0.1) state.bikeSpeed -= 2.2 * dt;
           else state.bikeSpeed -= Math.sign(state.bikeSpeed) * Math.min(Math.abs(state.bikeSpeed), drag * dt);
           state.bikeSpeed = Math.max(-3.0, Math.min(11.5, state.bikeSpeed));
+
+          if (Math.abs(state.bikeSpeed) > 0.2 && state.redbullFreezeTimer <= 0) {
+            state.hunger = Math.max(0, state.hunger - dt * 0.28);
+          }
 
           const targetSteer = (left ? 0.52 : 0) - (right ? 0.52 : 0);
           state.bikeSteer += (targetSteer - state.bikeSteer) * Math.min(1, dt * 8.5);
@@ -2932,6 +3369,9 @@
             if (!collides(camera.position.x, camera.position.z + mz, list)) camera.position.z += mz;
             state.bobTime += dt * 9.5;
             camera.position.y = 1.7 + Math.sin(state.bobTime) * 0.038;
+            if (state.redbullFreezeTimer <= 0) {
+              state.hunger = Math.max(0, state.hunger - dt * 0.85);
+            }
           } else {
             camera.position.y += (1.7 - camera.position.y) * 0.14;
           }
@@ -2955,6 +3395,7 @@
           }
         }
         zoneBadge.textContent = getZoneName();
+        updateHUD();
       }
 
       if (waterMat && exteriorGroup.visible) {
@@ -3004,6 +3445,34 @@
         fishingLine.geometry.setFromPoints([tipWorld, new THREE.Vector3(bobberGroup.position.x, bobberGroup.position.y + 0.14, bobberGroup.position.z)]);
       }
 
+      if (state.diggingManure) {
+        state.digManureTimer -= dt;
+        const p = Math.sin(t * 14);
+        armGroup.position.set(0.24 + p * 0.08, -0.38 - Math.abs(p) * 0.09, -0.56 - Math.cos(t * 10) * 0.08);
+        armGroup.rotation.x = -0.55 + p * 0.22;
+        leftArmGroup.position.set(-0.24 - p * 0.08, -0.38 - Math.abs(p) * 0.09, -0.56 + Math.cos(t * 10) * 0.08);
+        leftArmGroup.rotation.x = -0.55 - p * 0.22;
+        if (state.digManureTimer <= 0) {
+          state.diggingManure = false;
+          armGroup.position.set(0.30, -0.33, -0.44);
+          armGroup.rotation.x = 0;
+          leftArmGroup.visible = false;
+          leftArmGroup.position.set(-0.28, -0.48, -0.52);
+          leftArmGroup.rotation.x = 0;
+          if (state.rodEquipped) fpRodGroup.visible = true;
+          if (Math.random() < 0.5) {
+            state.hasWormsJar = true;
+            state.wormsCount += 1;
+            _SAVE.save();
+            Sound.pickup();
+            showToast('Вы нашли 1 червя в навозе!', 'green');
+          } else {
+            showToast('В навозе ничего не нашлось...', 'amber');
+          }
+          updateHUD();
+        }
+      }
+
       if (state.isReeling && state.fishingPhase === 'bite') {
         state.reelProgress = Math.min(1, state.reelProgress + dt / 2.8);
         reelProgressFill.style.width = `${Math.round(state.reelProgress * 100)}%`;
@@ -3024,6 +3493,9 @@
       }
       if (window.__tolikTorso) {
         window.__tolikTorso.position.y = 0.72 + Math.sin(t * 2.4 + 1.0) * 0.01;
+      }
+      if (window.__canteenBoyTorso) {
+        window.__canteenBoyTorso.position.y = 0.62 + Math.sin(t * 2.0 + 0.5) * 0.012;
       }
 
       _v.guard();
