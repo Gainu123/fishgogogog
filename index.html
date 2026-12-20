@@ -148,14 +148,28 @@
 
   <!-- Minimalist HUD -->
   <div id="hud" class="fixed inset-0 pointer-events-none hidden z-20 p-4 sm:p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-end gap-2">
-      <button id="fullscreen-btn" class="pointer-events-auto panel-glass rounded-xl px-2.5 py-2 text-xs font-bold text-amber-200/90 hover:text-white cursor-pointer" title="На весь экран">
-        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+    <div class="flex items-start justify-between gap-2">
+      <!-- Coin Balance (Top-Left) -->
+      <div id="coin-badge" class="panel-glass rounded-xl px-3 py-2 flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-300 shadow-lg">
+        <svg viewBox="0 0 36 36" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none">
+          <circle cx="18" cy="18" r="16" fill="#d97706" stroke="#fde68a" stroke-width="2.2"/>
+          <circle cx="18" cy="18" r="12" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
+          <path d="M9 18 C13 12, 21 12, 25 18 C21 24, 13 24, 9 18 Z" fill="#fef08a" stroke="#92400e" stroke-width="1.2"/>
+          <path d="M24 18 L28 14 L27 18 L28 22 Z" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
+          <circle cx="13" cy="17" r="1.2" fill="#78350f"/>
         </svg>
-      </button>
-      <div id="zone-badge" class="panel-glass rounded-xl px-3.5 py-2 text-xs font-bold tracking-wider uppercase text-amber-200/90">
-        Спальня
+        <span id="coin-amount">0</span>
+      </div>
+
+      <div class="flex items-start gap-2">
+        <button id="fullscreen-btn" class="pointer-events-auto panel-glass rounded-xl px-2.5 py-2 text-xs font-bold text-amber-200/90 hover:text-white cursor-pointer" title="На весь экран">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+        <div id="zone-badge" class="panel-glass rounded-xl px-3.5 py-2 text-xs font-bold tracking-wider uppercase text-amber-200/90">
+          Спальня
+        </div>
       </div>
     </div>
 
@@ -235,8 +249,8 @@
         Толик, снасти в гараже. Озеро за двором.
       </p>
       <div class="text-xs text-stone-300 bg-black/45 rounded-xl p-4 mb-6 text-left space-y-1.5 border border-stone-700/60">
-        <div class="flex justify-between"><span>Передвижение</span><span class="text-amber-300 font-semibold">WASD / Джойстик</span></div>
-        <div class="flex justify-between"><span>Осмотр камеры</span><span class="text-amber-300 font-semibold">Мышь / Свайп</span></div>
+        <div class="flex justify-between"><span>Передвижение</span><span class="text-amber-300 font-semibold">WASD</span></div>
+        <div class="flex justify-between"><span>Осмотр камеры</span><span class="text-amber-300 font-semibold">Мышь</span></div>
         <div class="flex justify-between"><span>Взаимодействие</span><span class="text-amber-300 font-semibold">E</span></div>
         <div class="flex justify-between"><span>Достать удочку</span><span class="text-amber-300 font-semibold">1</span></div>
         <div class="flex justify-between"><span>Инвентарь и наживка</span><span class="text-amber-300 font-semibold">O</span></div>
@@ -248,13 +262,13 @@
     </div>
   </div>
 
-  <!-- 4-Slot Minimalist Inventory Modal -->
+  <!-- 6-Slot Minimalist Inventory Modal -->
   <div id="inventory-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="panel-glass rounded-2xl p-6 w-full max-w-lg">
+    <div class="panel-glass rounded-2xl p-6 w-full max-w-2xl">
       <div class="flex items-center justify-between border-b border-stone-700/70 pb-3.5 mb-4">
         <div>
           <h2 class="text-xl font-extrabold tracking-wide text-stone-100">ИНВЕНТАРЬ</h2>
-          <p class="text-xs text-stone-400">4 ячейки</p>
+          <p class="text-xs text-stone-400">6 ячеек</p>
         </div>
         <button id="close-inv-btn" class="px-3 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-stone-600 text-xs font-semibold text-stone-200 cursor-pointer">
           Закрыть [O]
@@ -266,7 +280,35 @@
         <button id="cancel-bait-btn" class="px-2.5 py-1 rounded bg-emerald-900 hover:bg-emerald-800 border border-emerald-500/40 text-emerald-100 cursor-pointer">Отмена</button>
       </div>
 
-      <div id="inventory-grid" class="grid grid-cols-2 gap-3.5"></div>
+      <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- NPC Tolik Dialogue Modal -->
+  <div id="tolik-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="panel-glass rounded-2xl p-6 w-full max-w-md border border-amber-400/40">
+      <div class="flex items-center justify-between border-b border-stone-700/70 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold tracking-wide text-amber-200">Толик</h3>
+          <p class="text-[11px] text-stone-400">Возле большого озера</p>
+        </div>
+      </div>
+      <p id="tolik-text" class="text-sm text-stone-100 leading-relaxed mb-5"></p>
+      <div id="tolik-choices" class="flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- NPC Dad Dialogue Modal -->
+  <div id="dad-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="panel-glass rounded-2xl p-6 w-full max-w-md border border-amber-400/40">
+      <div class="flex items-center justify-between border-b border-stone-700/70 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold tracking-wide text-amber-200">Батя</h3>
+          <p class="text-[11px] text-stone-400">В гараже</p>
+        </div>
+      </div>
+      <p id="dad-text" class="text-sm text-stone-100 leading-relaxed mb-5"></p>
+      <div id="dad-choices" class="flex flex-col gap-2.5"></div>
     </div>
   </div>
 
@@ -311,28 +353,26 @@
         </svg>`,
       karp: `
         <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
-          <path d="M8 33 C17 16, 40 16, 50 33 C40 50, 17 50, 8 33 Z" fill="#9a3412" stroke="#fdba74" stroke-width="1.8"/>
-          <path d="M50 33 L60 22 L57 33 L60 44 Z" fill="#7c2d12" stroke="#fed7aa" stroke-width="1.5"/>
-          <path d="M19 20 Q32 11 43 21" fill="#c2410c" stroke="#fdba74" stroke-width="1.4"/>
-          <path d="M8 33 L4 37 M9 35 L5 41" stroke="#fdba74" stroke-width="1.6" stroke-linecap="round"/>
-          <circle cx="16" cy="30" r="2.2" fill="#fef08a"/>
-          <circle cx="16" cy="30" r="1" fill="#09090b"/>
+          <path d="M8 32 C16 14, 38 14, 49 32 C38 50, 16 50, 8 32 Z" fill="#c2410c" stroke="#fdba74" stroke-width="1.8"/>
+          <path d="M49 32 L59 20 L56 32 L59 44 Z" fill="#9a3412" stroke="#fed7aa" stroke-width="1.5"/>
+          <path d="M18 18 Q32 9 43 19" fill="#ea580c" stroke="#fdba74" stroke-width="1.4"/>
+          <circle cx="16" cy="29" r="2.3" fill="#fef08a"/>
+          <circle cx="16" cy="29" r="1" fill="#09090b"/>
         </svg>`,
       plotva: `
         <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
-          <path d="M9 32 C19 22, 39 22, 49 32 C39 42, 19 42, 9 32 Z" fill="#94a3b8" stroke="#f1f5f9" stroke-width="1.7"/>
-          <path d="M49 32 L59 24 L56 32 L59 40 Z" fill="#dc2626" stroke="#fca5a5" stroke-width="1.4"/>
-          <path d="M24 23 L30 16 L36 23" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.2"/>
-          <circle cx="16" cy="30" r="2.3" fill="#ef4444"/>
-          <circle cx="16" cy="30" r="1" fill="#09090b"/>
+          <path d="M10 32 C18 20, 38 20, 48 32 C38 44, 18 44, 10 32 Z" fill="#94a3b8" stroke="#f1f5f9" stroke-width="1.6"/>
+          <path d="M48 32 L58 23 L55 32 L58 41 Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.4"/>
+          <path d="M24 22 L30 14 L36 21" fill="#64748b" stroke="#e2e8f0" stroke-width="1.3"/>
+          <circle cx="17" cy="30" r="2.4" fill="#ef4444"/>
+          <circle cx="17" cy="30" r="1" fill="#09090b"/>
         </svg>`,
       leshch: `
         <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
-          <path d="M10 32 C18 11, 38 11, 48 32 C38 53, 18 53, 10 32 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.8"/>
-          <path d="M48 32 L59 20 L55 32 L59 44 Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
-          <path d="M22 16 L31 8 L38 16" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/>
-          <circle cx="17" cy="29" r="2.1" fill="#fde047"/>
-          <circle cx="17" cy="29" r="1" fill="#09090b"/>
+          <path d="M10 32 C18 10, 38 10, 48 32 C38 54, 18 54, 10 32 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M48 32 L59 22 L56 32 L59 42 Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="17" cy="30" r="2.1" fill="#fde047"/>
+          <circle cx="17" cy="30" r="1" fill="#09090b"/>
         </svg>`
     };
 
@@ -397,11 +437,6 @@
         [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
           setTimeout(() => this.tone(n, 'triangle', 0.22, 0.11), i * 85);
         });
-      },
-      bikeTick(speedNorm = 0.5) {
-        if (!this.ctx) return;
-        this.tone(180 + speedNorm * 140, 'triangle', 0.035, 0.035, 95);
-        this.tone(920 + speedNorm * 420, 'sine', 0.018, 0.018, 520);
       }
     };
 
@@ -444,8 +479,7 @@
           ctx.fillRect(0, 0, s, s);
           const plankH = 128;
           for (let y = 0; y < s; y += plankH) {
-            const shade = (y / plankH) % 2 === 0 ? '#6b4428' : '#7b4f2f';
-            ctx.fillStyle = shade;
+            ctx.fillStyle = (y / plankH) % 2 === 0 ? '#6b4428' : '#7b4f2f';
             ctx.fillRect(0, y, s, plankH - 3);
             for (let g = 0; g < 18; g++) {
               ctx.strokeStyle = `rgba(38, 22, 10, ${0.12 + Math.random() * 0.12})`;
@@ -506,250 +540,190 @@
         const c = document.createElement('canvas');
         c.width = 1024; c.height = 1280;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff';
+        const outline = '#3a2a38';
+        const hairCol = '#7a6382';
+
+        // Warm beige background matching reference
+        ctx.fillStyle = '#cfc8c0';
         ctx.fillRect(0, 0, 1024, 1280);
 
-        const outline = '#2d2236';
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-
-        // Back hair (dark purple)
-        ctx.fillStyle = '#5c4666';
+        // Long back hair silhouette
+        ctx.fillStyle = hairCol;
         ctx.strokeStyle = outline;
         ctx.lineWidth = 14;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(140, 320);
-        ctx.quadraticCurveTo(40, 620, 60, 1040);
-        ctx.lineTo(140, 960);
-        ctx.lineTo(150, 1180);
-        ctx.lineTo(870, 1180);
-        ctx.lineTo(900, 940);
-        ctx.lineTo(960, 1000);
-        ctx.quadraticCurveTo(990, 640, 880, 340);
+        ctx.moveTo(148, 220);
+        ctx.lineTo(80, 740);
+        ctx.lineTo(50, 960);
+        ctx.lineTo(130, 1000);
+        ctx.lineTo(90, 1140);
+        ctx.lineTo(934, 1140);
+        ctx.lineTo(894, 1000);
+        ctx.lineTo(974, 960);
+        ctx.lineTo(944, 740);
+        ctx.lineTo(876, 220);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // White shirt & black tie
-        ctx.fillStyle = '#c4a6f2';
-        ctx.fillRect(452, 855, 120, 120);
-        ctx.strokeRect(452, 855, 120, 120);
+        // Cat ears
+        ctx.beginPath();
+        ctx.moveTo(155, 220); ctx.lineTo(205, 36); ctx.lineTo(395, 130);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(869, 220); ctx.lineTo(819, 36); ctx.lineTo(629, 130);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = '#f8fafc';
-        ctx.strokeStyle = '#9ca3af';
-        ctx.lineWidth = 10;
+        // White horns
+        ctx.fillStyle = '#edeae6';
         ctx.beginPath();
-        ctx.moveTo(350, 1180);
-        ctx.lineTo(395, 935);
-        ctx.lineTo(630, 935);
-        ctx.lineTo(675, 1180);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.moveTo(175, 255);
+        ctx.quadraticCurveTo(135, 185, 200, 120);
+        ctx.quadraticCurveTo(235, 185, 245, 245);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(849, 255);
+        ctx.quadraticCurveTo(889, 185, 824, 120);
+        ctx.quadraticCurveTo(789, 185, 779, 245);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // Shirt collar
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#2d2236';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(415, 925);
-        ctx.lineTo(485, 985);
-        ctx.lineTo(445, 1015);
-        ctx.lineTo(395, 945);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(610, 925);
-        ctx.lineTo(540, 985);
-        ctx.lineTo(580, 1015);
-        ctx.lineTo(630, 945);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        // Neck & Shirt
+        ctx.fillStyle = '#c8c0d4';
+        ctx.fillRect(455, 835, 114, 90);
+        ctx.strokeRect(455, 835, 114, 90);
 
-        // Black tie
-        ctx.fillStyle = '#1f1b24';
+        ctx.fillStyle = '#dcdcd6';
         ctx.beginPath();
-        ctx.moveTo(475, 975);
-        ctx.lineTo(550, 975);
-        ctx.lineTo(535, 1028);
-        ctx.lineTo(490, 1028);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(315, 920);
+        ctx.lineTo(709, 920);
+        ctx.lineTo(735, 1140);
+        ctx.lineTo(289, 1140);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Collar flaps
         ctx.beginPath();
-        ctx.moveTo(492, 1028);
-        ctx.lineTo(533, 1028);
-        ctx.lineTo(552, 1180);
-        ctx.lineTo(472, 1180);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Little white heart on tie knot
-        ctx.fillStyle = '#f8fafc';
+        ctx.moveTo(455, 912); ctx.lineTo(370, 955); ctx.lineTo(425, 1025); ctx.lineTo(475, 965);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath();
-        ctx.arc(505, 998, 7, 0, Math.PI * 2);
-        ctx.arc(519, 998, 7, 0, Math.PI * 2);
-        ctx.moveTo(498, 1001);
-        ctx.lineTo(512, 1016);
-        ctx.lineTo(526, 1001);
+        ctx.moveTo(569, 912); ctx.lineTo(654, 955); ctx.lineTo(599, 1025); ctx.lineTo(549, 965);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Black tie + tiny white heart on knot
+        ctx.fillStyle = '#2d2633';
+        ctx.beginPath();
+        ctx.moveTo(474, 952); ctx.lineTo(550, 952); ctx.lineTo(542, 1018); ctx.lineTo(482, 1018);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(482, 1018); ctx.lineTo(542, 1018); ctx.lineTo(560, 1140); ctx.lineTo(464, 1140);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e5e0eb';
+        ctx.beginPath();
+        ctx.arc(503, 982, 9, 0, Math.PI * 2);
+        ctx.arc(521, 982, 9, 0, Math.PI * 2);
+        ctx.moveTo(494, 986); ctx.lineTo(512, 1006); ctx.lineTo(530, 986);
         ctx.fill();
 
-        // Face (pastel lavender)
-        ctx.fillStyle = '#c8aff5';
-        ctx.strokeStyle = outline;
-        ctx.lineWidth = 12;
+        // Soft lavender face
+        ctx.fillStyle = '#c8c0d4';
         ctx.beginPath();
-        ctx.moveTo(260, 480);
-        ctx.quadraticCurveTo(255, 865, 512, 875);
-        ctx.quadraticCurveTo(770, 865, 765, 480);
-        ctx.quadraticCurveTo(765, 340, 512, 340);
-        ctx.quadraticCurveTo(260, 340, 260, 480);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.moveTo(210, 390);
+        ctx.quadraticCurveTo(185, 670, 300, 790);
+        ctx.quadraticCurveTo(512, 910, 724, 790);
+        ctx.quadraticCurveTo(839, 670, 814, 390);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // Left Eye (bright purple)
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(405, 625, 88, 72, 0.08, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#7e22ce';
-        ctx.beginPath();
-        ctx.ellipse(412, 625, 54, 62, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#a855f7';
-        ctx.beginPath();
-        ctx.ellipse(412, 645, 38, 30, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#2e1065';
-        ctx.beginPath();
-        ctx.ellipse(412, 622, 24, 30, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(432, 600, 14, 0, Math.PI * 2); ctx.fill();
-        // Thick upper lash
-        ctx.strokeStyle = '#3b0764';
+        // Left Eye (bright purple iris + white shine)
+        ctx.fillStyle = '#f8f6fa';
+        ctx.beginPath(); ctx.ellipse(382, 562, 76, 94, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b448d6';
+        ctx.beginPath(); ctx.ellipse(382, 568, 60, 76, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5e1a8a';
+        ctx.beginPath(); ctx.ellipse(382, 568, 30, 40, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f3d1ff';
+        ctx.beginPath(); ctx.arc(412, 520, 16, 0, Math.PI * 2); ctx.fill();
+        // Left upper purple lash
+        ctx.strokeStyle = '#6c1f9c';
         ctx.lineWidth = 20;
-        ctx.beginPath();
-        ctx.arc(405, 635, 86, Math.PI * 1.12, Math.PI * 1.88);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(382, 566, 86, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
 
-        // Right Eye (half purple / dark grey-black)
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(655, 625, 76, 72, -0.06, 0, Math.PI * 2);
-        ctx.fill();
+        // Right Eye (black with purple left sliver + gray lower shine)
         ctx.fillStyle = '#09090b';
-        ctx.beginPath();
-        ctx.ellipse(650, 625, 50, 62, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#6b21a8';
-        ctx.beginPath();
-        ctx.ellipse(624, 625, 22, 44, 0, Math.PI * 0.5, Math.PI * 1.5);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(640, 562, 70, 88, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9933cc';
+        ctx.beginPath(); ctx.ellipse(640, 562, 70, 88, 0, Math.PI * 0.78, Math.PI * 1.22); ctx.fill();
         ctx.fillStyle = '#71717a';
-        ctx.beginPath();
-        ctx.ellipse(650, 650, 26, 20, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(646, 610, 32, 26, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(632, 602, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#3b0764';
+        ctx.beginPath(); ctx.arc(642, 535, 13, 0, Math.PI * 2); ctx.fill();
+        // Right upper purple lash
+        ctx.strokeStyle = '#6c1f9c';
         ctx.lineWidth = 20;
-        ctx.beginPath();
-        ctx.arc(655, 635, 76, Math.PI * 1.12, Math.PI * 1.88);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(640, 566, 86, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
 
-        // Cute cat mouth with little fangs
+        // Cute cat mouth with tiny fangs & pink tongue
         ctx.fillStyle = '#18181b';
         ctx.strokeStyle = '#18181b';
         ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.moveTo(492, 760);
-        ctx.quadraticCurveTo(512, 775, 532, 760);
-        ctx.quadraticCurveTo(552, 775, 572, 760);
-        ctx.quadraticCurveTo(568, 825, 532, 825);
-        ctx.quadraticCurveTo(496, 825, 492, 760);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f9a8d4';
-        ctx.beginPath();
-        ctx.ellipse(532, 804, 24, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Fangs
+        ctx.moveTo(468, 722);
+        ctx.quadraticCurveTo(492, 742, 512, 718);
+        ctx.quadraticCurveTo(532, 742, 556, 722);
+        ctx.quadraticCurveTo(558, 792, 512, 796);
+        ctx.quadraticCurveTo(466, 792, 468, 722);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e8b3c2';
+        ctx.beginPath(); ctx.ellipse(512, 774, 28, 17, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.moveTo(500, 764); ctx.lineTo(508, 782); ctx.lineTo(516, 766); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(564, 764); ctx.lineTo(556, 782); ctx.lineTo(548, 766); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(476, 726); ctx.lineTo(486, 746); ctx.lineTo(496, 728); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(528, 728); ctx.lineTo(538, 746); ctx.lineTo(548, 726); ctx.fill();
 
-        // Round Glasses
+        // Round glasses frame
         ctx.strokeStyle = '#18181b';
         ctx.lineWidth = 11;
-        ctx.beginPath(); ctx.arc(405, 630, 118, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(655, 630, 112, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(523, 620); ctx.lineTo(543, 620); ctx.stroke();
+        ctx.beginPath(); ctx.arc(382, 570, 122, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(640, 570, 122, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(504, 560); ctx.lineTo(518, 560); ctx.stroke();
 
-        // Cat ears
-        ctx.fillStyle = '#5c4666';
+        // Blue star hair clip on right side
+        ctx.fillStyle = '#9ac0d8';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.roundRect(772, 456, 108, 48, 16);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(800, 480, 4, 0, Math.PI * 2); ctx.arc(832, 472, 3, 0, Math.PI * 2); ctx.arc(854, 486, 4, 0, Math.PI * 2); ctx.fill();
+
+        // Rounded wavy bangs
+        ctx.fillStyle = hairCol;
         ctx.strokeStyle = outline;
         ctx.lineWidth = 14;
         ctx.beginPath();
-        ctx.moveTo(185, 320);
-        ctx.lineTo(155, 115);
-        ctx.lineTo(355, 225);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(640, 210);
-        ctx.lineTo(790, 95);
-        ctx.lineTo(845, 330);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(192, 370);
+        ctx.bezierCurveTo(185, 160, 320, 95, 512, 95);
+        ctx.bezierCurveTo(704, 95, 839, 160, 832, 370);
+        ctx.quadraticCurveTo(790, 458, 705, 442);
+        ctx.quadraticCurveTo(615, 482, 512, 442);
+        ctx.quadraticCurveTo(409, 482, 319, 442);
+        ctx.quadraticCurveTo(234, 458, 192, 370);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // White horns
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(220, 245);
-        ctx.quadraticCurveTo(185, 345, 265, 415);
-        ctx.quadraticCurveTo(335, 365, 290, 295);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(760, 235);
-        ctx.quadraticCurveTo(835, 315, 785, 405);
-        ctx.quadraticCurveTo(725, 365, 720, 290);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        // Two oval eyebrows on bangs
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.ellipse(444, 396, 36, 22, 0.25, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(618, 396, 36, 22, -0.25, 0, Math.PI * 2); ctx.stroke();
 
-        // Bangs
-        ctx.fillStyle = '#5c4666';
-        ctx.beginPath();
-        ctx.moveTo(240, 415);
-        ctx.quadraticCurveTo(220, 230, 512, 220);
-        ctx.quadraticCurveTo(790, 230, 770, 450);
-        ctx.quadraticCurveTo(715, 555, 650, 515);
-        ctx.quadraticCurveTo(600, 560, 520, 510);
-        ctx.quadraticCurveTo(445, 555, 385, 520);
-        ctx.quadraticCurveTo(300, 570, 240, 415);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // Thick oval eyebrows over bangs (just like the reference)
-        ctx.strokeStyle = '#09090b';
-        ctx.lineWidth = 10;
-        ctx.beginPath(); ctx.ellipse(455, 470, 34, 24, 0.25, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(615, 468, 30, 26, -0.15, 0, Math.PI * 2); ctx.stroke();
-
-        // Blue sparkle hairclip
-        ctx.fillStyle = '#60a5fa';
-        ctx.strokeStyle = '#2d2236';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(750, 540, 76, 38, 16) : ctx.fillRect(750, 540, 76, 38);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath(); ctx.arc(775, 556, 5, 0, Math.PI * 2); ctx.arc(802, 562, 4, 0, Math.PI * 2); ctx.fill();
-
-        // Caption
-        ctx.fillStyle = '#4c1d95';
-        ctx.font = '900 84px Inter, sans-serif';
+        // Bottom banner with crisp text "УКСУС"
+        ctx.fillStyle = '#3a2a38';
+        ctx.fillRect(0, 1140, 1024, 140);
+        ctx.fillStyle = '#f5f0f6';
+        ctx.font = '900 96px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('УКСУС', 512, 1245);
+        ctx.textBaseline = 'middle';
+        ctx.fillText('УКСУС', 512, 1212);
 
         const tex = new THREE.CanvasTexture(c);
         tex.anisotropy = maxAniso;
@@ -855,13 +829,137 @@
     };
 
     // =========================================================================
-    // 4. GAME STATE
+    // 4. GAME STATE & ANTI-TAMPER COIN VAULT + SIGNED LOCALSTORAGE
     // =========================================================================
+    const _v = (() => {
+      const _k = ((Math.random() * 9e5) | 0) + 1337;
+      let _a = 0 ^ _k;
+      let _s = ((_a * 31) ^ 0x5a3c) >>> 0;
+      const _chk = () => (((_a * 31) ^ 0x5a3c) >>> 0) === _s;
+      const _sync = () => {
+        const el = document.getElementById('coin-amount');
+        if (el) el.textContent = String(_chk() ? (_a ^ _k) : 0);
+      };
+      return {
+        get() { return _chk() ? (_a ^ _k) : 0; },
+        set(n) {
+          if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 1000000) return false;
+          const next = Math.floor(n);
+          _a = next ^ _k;
+          _s = ((_a * 31) ^ 0x5a3c) >>> 0;
+          _sync();
+          return true;
+        },
+        add(n) {
+          if (!_chk() || typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 10000) return false;
+          const next = (_a ^ _k) + Math.floor(n);
+          _a = next ^ _k;
+          _s = ((_a * 31) ^ 0x5a3c) >>> 0;
+          _sync();
+          return true;
+        },
+        guard() {
+          const el = document.getElementById('coin-amount');
+          const real = String(this.get());
+          if (el && el.textContent !== real) el.textContent = real;
+        }
+      };
+    })();
+
+    const _SAVE = (() => {
+      const _KEY = 'fs3d_s_v2';
+      const _SALT = 't0l1k_f1sh_0x9a3e7c';
+      const _hash = (str) => {
+        let h = 2166136261 >>> 0;
+        const full = str + '|' + _SALT;
+        for (let i = 0; i < full.length; i++) {
+          h ^= full.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h.toString(36);
+      };
+      const _enc = (s) => {
+        let out = '';
+        for (let i = 0; i < s.length; i++) {
+          out += String.fromCharCode(s.charCodeAt(i) ^ _SALT.charCodeAt(i % _SALT.length));
+        }
+        return btoa(out);
+      };
+      const _dec = (b) => {
+        const raw = atob(b);
+        let out = '';
+        for (let i = 0; i < raw.length; i++) {
+          out += String.fromCharCode(raw.charCodeAt(i) ^ _SALT.charCodeAt(i % _SALT.length));
+        }
+        return out;
+      };
+      const _clampInt = (val, max = 9999) => (typeof val === 'number' && Number.isFinite(val) ? Math.max(0, Math.min(max, Math.floor(val))) : 0);
+
+      return {
+        save() {
+          try {
+            const payload = JSON.stringify({
+              v: 2,
+              c: _v.get(),
+              r: state.hasRod ? 1 : 0,
+              w: state.hasWormsJar ? 1 : 0,
+              wc: _clampInt(state.wormsCount, 50),
+              rw: state.rodHasWorm ? 1 : 0,
+              b: state.bikeBought ? 1 : 0,
+              f: {
+                okun: _clampInt(state.fishCounts.okun, 999),
+                karas: _clampInt(state.fishCounts.karas, 999),
+                karp: _clampInt(state.fishCounts.karp, 999),
+                plotva: _clampInt(state.fishCounts.plotva, 999),
+                leshch: _clampInt(state.fishCounts.leshch, 999)
+              }
+            });
+            localStorage.setItem(_KEY, `${_enc(payload)}.${_hash(payload)}`);
+          } catch (e) {}
+        },
+        load() {
+          try {
+            const raw = localStorage.getItem(_KEY);
+            if (!raw || typeof raw !== 'string') return false;
+            const parts = raw.split('.');
+            if (parts.length !== 2) { localStorage.removeItem(_KEY); return false; }
+            const payload = _dec(parts[0]);
+            if (_hash(payload) !== parts[1]) {
+              localStorage.removeItem(_KEY);
+              return false;
+            }
+            const d = JSON.parse(payload);
+            if (!d || d.v !== 2) return false;
+            _v.set(_clampInt(d.c, 1000000));
+            state.hasRod = d.r === 1;
+            state.hasWormsJar = d.w === 1;
+            state.wormsCount = _clampInt(d.wc, 50);
+            state.rodHasWorm = d.rw === 1;
+            state.bikeBought = d.b === 1;
+            if (d.f && typeof d.f === 'object') {
+              state.fishCounts.okun = _clampInt(d.f.okun, 999);
+              state.fishCounts.karas = _clampInt(d.f.karas, 999);
+              state.fishCounts.karp = _clampInt(d.f.karp, 999);
+              state.fishCounts.plotva = _clampInt(d.f.plotva, 999);
+              state.fishCounts.leshch = _clampInt(d.f.leshch, 999);
+            }
+            return true;
+          } catch (e) {
+            try { localStorage.removeItem(_KEY); } catch (_) {}
+            return false;
+          }
+        }
+      };
+    })();
+    const FISH_PRICES = Object.freeze({ okun: 30, karas: 10, plotva: 5, karp: 40 });
+    const FISH_NAMES = Object.freeze({ okun: 'Окунь', karas: 'Карась', plotva: 'Плотва', karp: 'Карп', leshch: 'Лещ' });
+
     const state = {
       started: false,
       pointerLocked: false,
       location: 'interior',
       inventoryOpen: false,
+      dialogueOpen: false,
       selectingBait: false,
       hasRod: false,
       hasWormsJar: false,
@@ -885,6 +983,9 @@
       pitch: 0,
       keys: {},
       bobTime: 0,
+      castAnim: 0,
+      castStartPos: new THREE.Vector3(),
+      castTargetPos: new THREE.Vector3(),
       currentInteractable: null
     };
 
@@ -1716,18 +1817,7 @@
         group: 'exterior',
         label: '[E] Поговорить с Батей',
         maxDist: 3.4,
-        onInteract: () => {
-          if (state.bikeBought) {
-            showToast('Батя: Велик уже твой, Толик! Кататься можно будет в обнове.', 'green');
-          } else if (state.fishCounts.okun >= 1) {
-            state.fishCounts.okun -= 1;
-            state.bikeBought = true;
-            Sound.catchFish();
-            showToast('Батя: Красава! Забрал окуня — велик твой. Кататься можно будет в обнове.', 'green');
-          } else {
-            showToast('Батя: Принеси 1 окуня с озера, тогда отдам велик.', 'amber');
-          }
-        }
+        onInteract: () => openDadDialogue()
       });
 
       const wormsPickup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 14), new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.35 }));
@@ -1749,9 +1839,11 @@
           jarLid.visible = false;
           Sound.pickup();
           showToast('Вы взяли банку червей (5 шт.). Откройте инвентарь [O].', 'green');
+          _SAVE.save();
           updateHUD();
         }
       });
+      if (state.hasWormsJar) { wormsPickup.visible = false; jarLid.visible = false; }
 
       addBox(exteriorGroup, 2.2, 0.85, 0.9, woodMat, gx + 0.4, 0.425, gz + 2.1, exteriorColliders);
       const rodPickup = new THREE.Mesh(
@@ -1773,10 +1865,11 @@
           rodPickup.visible = false;
           Sound.pickup();
           showToast('Вы взяли удочку! Нажмите [1], чтобы достать её.', 'green');
+          _SAVE.save();
           updateHUD();
         }
       });
-
+      if (state.hasRod) { rodPickup.visible = false; }
       const pathMat = Materials.dirtPath();
       const pathMain = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 21), pathMat);
       pathMain.rotation.x = -Math.PI / 2; pathMain.position.set(0, 0.03, -5.2); pathMain.receiveShadow = true;
@@ -1793,9 +1886,9 @@
         transparent: true,
         uniforms: {
           uTime: { value: 0 },
-          uDeepColor: { value: new THREE.Color(0x0d4f6b) },
-          uShallowColor: { value: new THREE.Color(0x2a8aa6) },
-          uSkyColor: { value: new THREE.Color(0xb8d9f0) },
+          uDeepColor: { value: new THREE.Color(0x063452) },
+          uShallowColor: { value: new THREE.Color(0x168ea6) },
+          uSkyColor: { value: new THREE.Color(0xcce9ff) },
           uSunDir: { value: new THREE.Vector3(0.45, 0.35, -0.82).normalize() }
         },
         vertexShader: `
@@ -1806,9 +1899,10 @@
           void main() {
             vUv = uv;
             vec3 pos = position;
-            float w = sin(pos.x * 0.65 + uTime * 1.9) * 0.045
-                    + cos(pos.y * 0.72 + uTime * 1.4) * 0.035
-                    + sin((pos.x + pos.y) * 1.15 - uTime * 2.4) * 0.018;
+            float w = sin(pos.x * 0.72 + uTime * 2.1) * 0.032
+                    + cos(pos.y * 0.85 - uTime * 1.65) * 0.026
+                    + sin((pos.x * 1.1 + pos.y * 0.9) + uTime * 2.7) * 0.015
+                    + cos((pos.x * 2.1 - pos.y * 1.8) - uTime * 3.1) * 0.008;
             pos.z += w;
             vWave = w;
             vec4 wp = modelMatrix * vec4(pos, 1.0);
@@ -1828,19 +1922,44 @@
           void main() {
             vec2 centered = (vUv - 0.5) * 2.0;
             float edge = length(centered);
-            float n1 = sin(vWorldPos.x * 1.8 + uTime * 1.6) * cos(vWorldPos.z * 1.6 - uTime * 1.3);
-            float n2 = cos(vWorldPos.x * 3.1 - uTime * 2.1) * sin(vWorldPos.z * 2.7 + uTime * 1.8);
-            vec3 normal = normalize(vec3((n1 + n2 * 0.5) * 0.14, 1.0, (n2 - n1 * 0.5) * 0.14));
+
+            // Multi-layered crisp water ripples (no slime look)
+            float r1 = sin(vWorldPos.x * 2.4 + uTime * 1.8) * cos(vWorldPos.z * 2.2 - uTime * 1.5);
+            float r2 = sin(vWorldPos.x * 4.7 - uTime * 2.5 + vWorldPos.z * 1.9);
+            float r3 = cos(vWorldPos.x * 8.3 + vWorldPos.z * 7.1 + uTime * 3.2);
+            vec3 normal = normalize(vec3(
+              (r1 * 0.14 + r2 * 0.09 + r3 * 0.05),
+              1.0,
+              (r2 * 0.11 - r1 * 0.12 + r3 * 0.05)
+            ));
+
+            // Subtle underwater caustics shimmer
+            float caustic = pow(max(0.0, sin(vWorldPos.x * 3.2 + uTime * 1.4) * cos(vWorldPos.z * 3.2 - uTime * 1.2)), 4.0);
+
             vec3 viewDir = normalize(cameraPosition - vWorldPos);
-            float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
-            vec3 col = mix(uShallowColor, uDeepColor, clamp(1.0 - edge * 0.85, 0.0, 1.0));
-            col = mix(col, uSkyColor, fresnel * 0.62);
+            float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.4);
+
+            // Rich deep-to-turquoise gradient with caustics near shallow edges
+            float depthFactor = clamp(1.0 - edge * 0.88, 0.0, 1.0);
+            vec3 waterCol = mix(uShallowColor, uDeepColor, depthFactor);
+            waterCol += vec3(0.18, 0.52, 0.58) * caustic * (1.0 - depthFactor * 0.65) * 0.42;
+
+            // Crisp sky reflection
+            vec3 col = mix(waterCol, uSkyColor, fresnel * 0.72);
+
+            // Tight sparkling sun highlights
             vec3 halfDir = normalize(uSunDir + viewDir);
-            float spec = pow(max(dot(normal, halfDir), 0.0), 96.0);
-            col += vec3(1.0, 0.9, 0.68) * spec * 1.15;
-            float foam = smoothstep(0.76, 0.95, edge + vWave * 1.6);
-            col = mix(col, vec3(0.88, 0.95, 0.98), foam * 0.48);
-            gl_FragColor = vec4(col, 0.86 + fresnel * 0.12);
+            float specTight = pow(max(dot(normal, halfDir), 0.0), 220.0);
+            float specBroad = pow(max(dot(normal, halfDir), 0.0), 36.0);
+            col += vec3(1.0, 0.94, 0.78) * specTight * 1.8;
+            col += vec3(1.0, 0.86, 0.62) * specBroad * 0.25;
+
+            // Delicate animated shoreline foam
+            float foamWave = sin(vWorldPos.x * 4.5 + uTime * 2.2) * cos(vWorldPos.z * 4.5 - uTime * 1.8) * 0.035;
+            float foam = smoothstep(0.84, 0.96, edge + foamWave + vWave * 1.1);
+            col = mix(col, vec3(0.92, 0.98, 1.0), foam * 0.55);
+
+            gl_FragColor = vec4(col, 0.84 + fresnel * 0.14);
           }
         `
       });
@@ -1853,9 +1972,9 @@
       bigWaterMat = waterMat.clone();
       bigWaterMat.uniforms = {
         uTime: { value: 0 },
-        uDeepColor: { value: new THREE.Color(0x0a3d56) },
-        uShallowColor: { value: new THREE.Color(0x1f7f99) },
-        uSkyColor: { value: new THREE.Color(0xc3e2f7) },
+        uDeepColor: { value: new THREE.Color(0x042b47) },
+        uShallowColor: { value: new THREE.Color(0x13849c) },
+        uSkyColor: { value: new THREE.Color(0xcce9ff) },
         uSunDir: { value: new THREE.Vector3(0.45, 0.35, -0.82).normalize() }
       };
       bigWaterMesh = new THREE.Mesh(new THREE.PlaneGeometry(35, 27, 96, 96), bigWaterMat);
@@ -1865,27 +1984,175 @@
 
       // Wooden Dock / Pier at Big Lake
       addBox(exteriorGroup, 2.6, 0.22, 6.2, new THREE.MeshStandardMaterial({ color: 0x694a2e, roughness: 0.9 }), bigLakeCenter.x, 0.12, bigLakeCenter.z + 13.5);
-      // Cattails / Reeds around Big Lake shore
+
+      // NPC Tolik (~12 y.o., ~164 cm, curly hair, round glasses, detailed face & body)
+      const tolikGroup = new THREE.Group();
+      tolikGroup.position.set(bigLakeCenter.x - 2.6, 0, bigLakeCenter.z + 15.8);
+      tolikGroup.rotation.y = Math.PI * 0.18;
+
+      const tSkinMat = new THREE.MeshStandardMaterial({ color: 0xebc2a0, roughness: 0.62 });
+      const tCheekMat = new THREE.MeshStandardMaterial({ color: 0xe2a08c, roughness: 0.72 });
+      const tShirtMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.78 });
+      const tCollarMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+      const tPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+      const tShoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55 });
+      const tSoleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.75 });
+      const tHairMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.92 });
+      const tGlassesMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.82, roughness: 0.2 });
+
+      // Legs & detailed sneakers (scaled for ~164 cm total height)
+      [-0.088, 0.088].forEach((lx) => {
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.36, 12), tPantsMat);
+        thigh.position.set(lx, 0.56, 0); thigh.castShadow = true;
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.34, 12), tPantsMat);
+        shin.position.set(lx, 0.23, 0); shin.castShadow = true;
+        const shoeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.065, 0.21), tShoeMat);
+        shoeUpper.position.set(lx, 0.06, 0.032); shoeUpper.castShadow = true;
+        const shoeSole = new THREE.Mesh(new THREE.BoxGeometry(0.122, 0.025, 0.22), tSoleMat);
+        shoeSole.position.set(lx, 0.015, 0.032);
+        tolikGroup.add(thigh, shin, shoeUpper, shoeSole);
+      });
+
+      const tolikTorso = new THREE.Group();
+      tolikTorso.position.set(0, 0.75, 0);
+
+      // Torso (fitted blue sweater/shirt with white collar)
+      const tBody = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.52, 0.21), tShirtMat);
+      tBody.position.y = 0.26; tBody.castShadow = true;
+      const tChest = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.48, 12), tShirtMat);
+      tChest.scale.set(1.02, 1, 0.62); tChest.position.y = 0.26; tChest.castShadow = true;
+      const tCollar = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.018, 8, 16), tCollarMat);
+      tCollar.rotation.x = Math.PI / 2; tCollar.position.set(0, 0.52, 0);
+      const tNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.11, 12), tSkinMat);
+      tNeck.position.set(0, 0.56, 0); tNeck.castShadow = true;
+      tolikTorso.add(tBody, tChest, tCollar, tNeck);
+
+      // Shoulders, upper arms, forearms, wrists & sculpted hands with thumb
+      [-0.22, 0.22].forEach((ax) => {
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), tShirtMat);
+        shoulder.position.set(ax * 0.92, 0.47, 0);
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.044, 0.24, 10), tShirtMat);
+        upperArm.position.set(ax, 0.36, 0); upperArm.rotation.z = ax < 0 ? 0.08 : -0.08; upperArm.castShadow = true;
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.22, 10), tSkinMat);
+        forearm.position.set(ax * 1.04, 0.15, 0.02); forearm.rotation.x = -0.18; forearm.castShadow = true;
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.082, 0.042), tSkinMat);
+        hand.position.set(ax * 1.05, 0.02, 0.045);
+        const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.045, 0.022), tSkinMat);
+        thumb.position.set(ax < 0 ? ax * 1.05 + 0.038 : ax * 1.05 - 0.038, 0.032, 0.055);
+        tolikTorso.add(shoulder, upperArm, forearm, hand, thumb);
+      });
+
+      // Detailed sculpted head (~164 cm top height)
+      const tHeadGroup = new THREE.Group();
+      tHeadGroup.position.set(0, 0.72, 0.01);
+      const tHead = new THREE.Mesh(new THREE.SphereGeometry(0.128, 20, 18), tSkinMat);
+      tHead.scale.set(0.92, 1.06, 0.96); tHead.castShadow = true;
+
+      // Ears
+      [-0.118, 0.118].forEach((ex) => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), tSkinMat);
+        ear.scale.set(0.55, 1.15, 0.8); ear.position.set(ex, 0.0, -0.005);
+        tHeadGroup.add(ear);
+      });
+
+      // Soft rosy cheeks
+      [-0.068, 0.068].forEach((cx) => {
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), tCheekMat);
+        cheek.scale.set(1.2, 0.65, 0.35); cheek.position.set(cx, -0.024, 0.105);
+        tHeadGroup.add(cheek);
+      });
+
+      // Nose
+      const tNose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.046, 10), tSkinMat);
+      tNose.rotation.x = Math.PI * 0.45; tNose.position.set(0, -0.008, 0.125);
+
+      // Mouth (gentle warm smile)
+      const tMouth = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.005, 6, 14, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7c2d12 }));
+      tMouth.rotation.z = Math.PI; tMouth.position.set(0, -0.048, 0.106);
+
+      // Expressive Eyes (sclera + iris + pupil + highlight + eyebrows)
+      [-0.046, 0.046].forEach((ex) => {
+        const ew = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        ew.scale.set(1.1, 0.85, 0.45); ew.position.set(ex, 0.024, 0.108);
+        const iris = new THREE.Mesh(new THREE.CircleGeometry(0.013, 12), new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+        iris.position.set(ex, 0.024, 0.119);
+        const ep = new THREE.Mesh(new THREE.CircleGeometry(0.007, 10), new THREE.MeshBasicMaterial({ color: 0x09090b }));
+        ep.position.set(ex, 0.024, 0.120);
+        const glint = new THREE.Mesh(new THREE.CircleGeometry(0.003, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        glint.position.set(ex + 0.004, 0.029, 0.121);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.009, 0.012), tHairMat);
+        brow.position.set(ex, 0.056, 0.110); brow.rotation.z = ex < 0 ? 0.06 : -0.06;
+        tHeadGroup.add(ew, iris, ep, glint, brow);
+      });
+
+      // Round glasses with thin bridge & temples
+      [-0.046, 0.046].forEach((gxOff) => {
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0045, 10, 22), tGlassesMat);
+        rim.position.set(gxOff, 0.024, 0.126);
+        tHeadGroup.add(rim);
+        const temple = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.12), tGlassesMat);
+        temple.position.set(gxOff < 0 ? gxOff - 0.04 : gxOff + 0.04, 0.026, 0.068);
+        tHeadGroup.add(temple);
+      });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.005, 0.006), tGlassesMat);
+      bridge.position.set(0, 0.028, 0.126);
+      tHeadGroup.add(bridge);
+
+      // Rich curly hair cluster
+      const curlOffsets = [
+        [0, 0.125, 0], [-0.062, 0.122, 0.02], [0.062, 0.122, 0.02], [-0.048, 0.120, -0.055], [0.048, 0.120, -0.055],
+        [-0.102, 0.078, 0.018], [0.102, 0.078, 0.018], [-0.105, 0.052, -0.055], [0.105, 0.052, -0.055],
+        [0, 0.095, -0.098], [-0.058, 0.048, -0.102], [0.058, 0.048, -0.102], [0, 0.112, 0.075],
+        [-0.055, 0.105, 0.082], [0.055, 0.105, 0.082], [-0.09, 0.098, -0.018], [0.09, 0.098, -0.018]
+      ];
+      curlOffsets.forEach(([cx, cy, cz]) => {
+        const curl = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), tHairMat);
+        curl.position.set(cx, cy, cz);
+        curl.castShadow = true;
+        tHeadGroup.add(curl);
+      });
+
+      tHeadGroup.add(tHead, tNose, tMouth);
+      tolikTorso.add(tHeadGroup);
+      tolikGroup.add(tolikTorso);
+      exteriorGroup.add(tolikGroup);
+      addCollider(exteriorColliders, tolikGroup.position.x - 0.34, tolikGroup.position.x + 0.34, tolikGroup.position.z - 0.34, tolikGroup.position.z + 0.34);
+      window.__tolikTorso = tolikTorso;
+
+      interactables.push({
+        mesh: tBody,
+        group: 'exterior',
+        label: 'Нажмите E для взаимодействия с Толиком',
+        maxDist: 3.8,
+        onInteract: () => openTolikDialogue()
+      });
+
+      // Cattails / Reeds clustered densely in two natural patches near the pier
       const reedStemMat = new THREE.MeshStandardMaterial({ color: 0x4b6e35, roughness: 0.9 });
       const reedHeadMat = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.95 });
-      for (let i = 0; i < 32; i++) {
-        const ang = (i / 32) * Math.PI * 2;
-        if (Math.abs(Math.sin(ang) - 1) < 0.18 && Math.abs(Math.cos(ang)) < 0.28) continue;
-        const rx = bigLakeCenter.x + Math.cos(ang) * (16.8 + (i % 3) * 0.45);
-        const rz = bigLakeCenter.z + Math.sin(ang) * (12.8 + (i % 2) * 0.4);
-        const h = 1.15 + (i % 4) * 0.18;
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, h, 6), reedStemMat);
-        stem.position.set(rx, h / 2 - 0.1, rz);
-        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 8), reedHeadMat);
-        head.position.set(rx, h - 0.22, rz);
-        exteriorGroup.add(stem, head);
-      }
+      const reedClusters = [
+        { cx: bigLakeCenter.x - 4.2, cz: bigLakeCenter.z + 12.2, count: 22 },
+        { cx: bigLakeCenter.x + 4.4, cz: bigLakeCenter.z + 12.5, count: 20 }
+      ];
+      reedClusters.forEach(({ cx, cz, count }) => {
+        for (let i = 0; i < count; i++) {
+          const rx = cx + (Math.random() - 0.5) * 3.8;
+          const rz = cz + (Math.random() - 0.5) * 2.4;
+          const h = 1.05 + Math.random() * 0.65;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, h, 6), reedStemMat);
+          stem.position.set(rx, h / 2 - 0.1, rz);
+          stem.rotation.set((Math.random() - 0.5) * 0.16, 0, (Math.random() - 0.5) * 0.16);
+          const head = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.26, 8), reedHeadMat);
+          head.position.set(rx, h - 0.22, rz);
+          exteriorGroup.add(stem, head);
+        }
+      });
 
       addBox(exteriorGroup, 2.3, 0.22, 4.8, new THREE.MeshStandardMaterial({ color: 0x694a2e, roughness: 0.9 }), 0, 0.12, -16.8);
 
       const barkMat = Materials.birch();
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x4b753a, roughness: 0.92 });
-      // Birch trees strictly clear of all roads and lakes
+      // Birch trees strictly clear of all roads and lakes (with solid trunk colliders)
       [[-10, -5], [-13, -12], [-9, -15], [-14, 2], [12, 6], [-16, -22], [16, -20], [18, -32], [32, -8], [46, -12], [68, -28], [72, -46], [64, -64], [38, -62]].forEach(([tx, tz]) => {
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 4.4, 10), barkMat);
         trunk.position.set(tx, 2.2, tz);
@@ -1894,9 +2161,10 @@
         crown.position.set(tx, 4.6, tz);
         crown.castShadow = true;
         exteriorGroup.add(trunk, crown);
+        addCollider(exteriorColliders, tx - 0.36, tx + 0.36, tz - 0.36, tz + 0.36);
       });
     }
-
+    _SAVE.load();
     buildInterior();
     buildExterior();
     camera.position.set(-2.5, 1.7, -2.5);
@@ -1982,9 +2250,163 @@
     const invModal = document.getElementById('inventory-modal');
     const invGrid = document.getElementById('inventory-grid');
     const baitBanner = document.getElementById('bait-prompt-banner');
+    const tolikModal = document.getElementById('tolik-modal');
+    const tolikText = document.getElementById('tolik-text');
+    const tolikChoices = document.getElementById('tolik-choices');
+    const dadModal = document.getElementById('dad-modal');
+    const dadText = document.getElementById('dad-text');
+    const dadChoices = document.getElementById('dad-choices');
+
+    function openDadDialogue() {
+      if (!state.started || state.inventoryOpen || state.dialogueOpen) return;
+      state.dialogueOpen = true;
+      document.exitPointerLock?.();
+      dadModal.classList.remove('hidden');
+      dadModal.classList.add('flex');
+      renderDadMain();
+    }
+
+    function closeDadDialogue() {
+      state.dialogueOpen = false;
+      dadModal.classList.add('hidden');
+      dadModal.classList.remove('flex');
+      if (!isTouchDevice) renderer.domElement.requestPointerLock?.();
+    }
+
+    function renderDadMain() {
+      dadText.textContent = state.bikeBought
+        ? 'Здорово, Толик! Велик уже твой — хочешь продать улов?'
+        : 'Здорово, Толик! Принеси 1 окуня за велик, или продай рыбу за монеты.';
+      dadChoices.innerHTML = '';
+
+      if (!state.bikeBought) {
+        const bikeBtn = document.createElement('button');
+        bikeBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-400/50 text-sm font-semibold text-amber-100 cursor-pointer transition';
+        bikeBtn.textContent = 'Купить велик (1 окунь)';
+        bikeBtn.onclick = () => {
+          if (state.fishCounts.okun >= 1) {
+            state.fishCounts.okun -= 1;
+            state.bikeBought = true;
+            _SAVE.save();
+            Sound.catchFish();
+            dadText.textContent = 'Толик, велик твой! Кататься можешь прям сейчас.';
+            dadChoices.innerHTML = '';
+            const okBtn = document.createElement('button');
+            okBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/45 hover:bg-emerald-700/65 border border-emerald-400/60 text-sm font-semibold text-emerald-100 cursor-pointer transition';
+            okBtn.textContent = 'Спасибо!';
+            okBtn.onclick = () => closeDadDialogue();
+            dadChoices.appendChild(okBtn);
+          } else {
+            showToast('Нужен хотя бы 1 окунь с озера', 'amber');
+          }
+        };
+        dadChoices.appendChild(bikeBtn);
+      }
+
+      const sellBtn = document.createElement('button');
+      sellBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/35 hover:bg-emerald-700/55 border border-emerald-400/50 text-sm font-semibold text-emerald-100 cursor-pointer transition';
+      sellBtn.textContent = 'Продать рыбу';
+      sellBtn.onclick = () => renderDadSell();
+      dadChoices.appendChild(sellBtn);
+
+      const exitBtn = document.createElement('button');
+      exitBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-700/80 border border-stone-600/60 text-sm font-semibold text-stone-200 cursor-pointer transition';
+      exitBtn.textContent = 'Уйти';
+      exitBtn.onclick = () => closeDadDialogue();
+      dadChoices.appendChild(exitBtn);
+    }
+
+    function renderDadSell() {
+      const sellableKeys = Object.keys(FISH_PRICES);
+      let totalVal = 0;
+      let totalCount = 0;
+      sellableKeys.forEach((k) => {
+        const c = state.fishCounts[k] || 0;
+        totalCount += c;
+        totalVal += c * FISH_PRICES[k];
+      });
+
+      dadText.textContent = totalCount > 0
+        ? 'Какую рыбу хочешь продать?'
+        : 'У тебя пока нет рыбы на продажу (окунь, карась, плотва, карп).';
+      dadChoices.innerHTML = '';
+
+      if (totalCount > 0) {
+        const allBtn = document.createElement('button');
+        allBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-amber-600/35 hover:bg-amber-600/55 border border-amber-400/60 text-sm font-bold text-amber-100 cursor-pointer transition flex justify-between';
+        allBtn.innerHTML = `<span>Продать всю рыбу</span><span class="text-amber-300">+${totalVal} мон.</span>`;
+        allBtn.onclick = () => {
+          sellableKeys.forEach((k) => { state.fishCounts[k] = 0; });
+          _v.add(totalVal);
+          _SAVE.save();
+          Sound.catchFish();
+          showToast(`Продано на ${totalVal} монет!`, 'green');
+          renderDadSell();
+        };
+        dadChoices.appendChild(allBtn);
+
+        sellableKeys.forEach((k) => {
+          const c = state.fishCounts[k] || 0;
+          if (c <= 0) return;
+          const p = FISH_PRICES[k];
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-4 py-2 rounded-xl bg-stone-800/85 hover:bg-stone-700/85 border border-stone-600/70 text-sm font-semibold text-stone-100 cursor-pointer transition flex justify-between';
+          btn.innerHTML = `<span>${FISH_NAMES[k]} (x${c})</span><span class="text-amber-300">+${p} мон.</span>`;
+          btn.onclick = () => {
+            state.fishCounts[k] -= 1;
+            _v.add(p);
+            _SAVE.save();
+            Sound.pickup();
+            showToast(`Продано: ${FISH_NAMES[k]} (+${p} монет)`, 'green');
+            renderDadSell();
+          };
+          dadChoices.appendChild(btn);
+        });
+      }
+
+      const backBtn = document.createElement('button');
+      backBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-stone-600/60 text-sm font-semibold text-stone-300 cursor-pointer transition';
+      backBtn.textContent = 'Назад';
+      backBtn.onclick = () => renderDadMain();
+      dadChoices.appendChild(backBtn);
+    }
+
+    function openTolikDialogue() {
+      if (!state.started || state.inventoryOpen || state.dialogueOpen) return;
+      state.dialogueOpen = true;
+      document.exitPointerLock?.();
+      tolikModal.classList.remove('hidden');
+      tolikModal.classList.add('flex');
+      tolikText.textContent = 'Привет, что тебе надо? Я расскажу и помогу если нужна помощь.';
+      tolikChoices.innerHTML = '';
+
+      const qBtn = document.createElement('button');
+      qBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-400/50 text-sm font-semibold text-amber-100 cursor-pointer transition';
+      qBtn.textContent = 'Какие рыбы тут клюют?';
+      qBtn.onclick = () => {
+        tolikText.textContent = 'Здесь ловятся рыба такие как карп, плотва, карась, лещ.';
+        tolikChoices.innerHTML = '';
+        const thxBtn = document.createElement('button');
+        thxBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/45 hover:bg-emerald-700/65 border border-emerald-400/60 text-sm font-semibold text-emerald-100 cursor-pointer transition';
+        thxBtn.textContent = 'Спасибо';
+        thxBtn.onclick = () => {
+          showToast('Толик: Не за что!', 'green');
+          closeTolikDialogue();
+        };
+        tolikChoices.appendChild(thxBtn);
+      };
+      tolikChoices.appendChild(qBtn);
+    }
+
+    function closeTolikDialogue() {
+      state.dialogueOpen = false;
+      tolikModal.classList.add('hidden');
+      tolikModal.classList.remove('flex');
+      if (!isTouchDevice) renderer.domElement.requestPointerLock?.();
+    }
 
     function toggleInventory(force = null) {
-      if (!state.started) return;
+      if (!state.started || state.dialogueOpen) return;
       state.inventoryOpen = force !== null ? force : !state.inventoryOpen;
       state.selectingBait = false;
       if (state.inventoryOpen) {
@@ -2010,7 +2432,7 @@
         state.fishCounts.plotva > 0 ? { id: 'plotva', title: 'Плотва', icon: Icons.plotva, sub: 'Улов', subColor: 'text-rose-300', badge: state.fishCounts.plotva } : null,
         state.fishCounts.leshch > 0 ? { id: 'leshch', title: 'Лещ', icon: Icons.leshch, sub: 'Улов', subColor: 'text-slate-300', badge: state.fishCounts.leshch } : null
       ].filter(Boolean);
-      while (slots.length < 4) slots.push(null);
+      while (slots.length < 6) slots.push(null);
 
       invGrid.innerHTML = '';
       slots.forEach((slot) => {
@@ -2028,6 +2450,7 @@
             state.wormsCount -= 1;
             state.rodHasWorm = true;
             state.selectingBait = false;
+            _SAVE.save();
             Sound.bait();
             showToast('Червь насажен на удочку', 'green');
             renderInventory();
@@ -2068,12 +2491,15 @@
       if (!state.rodHasWorm) { showToast('Насадите червя в инвентаре [O]', 'red'); return; }
 
       const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, state.yaw, 0));
-      state.bobberPos.set(camera.position.x + forward.x * 6.5, -0.15, camera.position.z + forward.z * 6.5);
-      bobberGroup.position.copy(state.bobberPos);
+      state.castTargetPos.set(camera.position.x + forward.x * 6.5, -0.15, camera.position.z + forward.z * 6.5);
+      rodTipMarker.getWorldPosition(state.castStartPos);
+      state.bobberPos.copy(state.castTargetPos);
+      bobberGroup.position.copy(state.castStartPos);
       bobberGroup.visible = true;
       fishingLine.visible = true;
 
       state.fishingPhase = 'cast';
+      state.castAnim = 0.001;
       Sound.cast();
       showToast('Поплавок в воде — поклёвка через 10 сек', 'amber');
       updateHUD();
@@ -2122,6 +2548,7 @@
           showToast('Пойман: Карась', 'green');
         }
         state.rodHasWorm = false;
+        _SAVE.save();
         Sound.catchFish();
       } else if (state.fishingPhase === 'cast' && !silent) {
         showToast('Слишком рано. Червь остался на крючке.', 'amber');
@@ -2338,7 +2765,7 @@
     });
 
     document.addEventListener('mousemove', (e) => {
-      if (!state.started || state.inventoryOpen || !state.pointerLocked) return;
+      if (!state.started || state.inventoryOpen || state.dialogueOpen || !state.pointerLocked) return;
       state.yaw -= e.movementX * 0.0022;
       state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch - e.movementY * 0.0022));
     });
@@ -2346,6 +2773,7 @@
     document.addEventListener('keydown', (e) => {
       state.keys[e.code] = true;
       if (!state.started) return;
+      if (state.dialogueOpen) return;
       if (e.code === 'KeyO') { toggleInventory(); return; }
       if (state.inventoryOpen) return;
       if (e.code === 'Digit1') {
@@ -2362,7 +2790,7 @@
     document.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
     renderer.domElement.addEventListener('mousedown', (e) => {
-      if (!state.started || state.inventoryOpen || isTouchDevice) return;
+      if (!state.started || state.inventoryOpen || state.dialogueOpen || isTouchDevice) return;
       if (!state.pointerLocked) { renderer.domElement.requestPointerLock?.(); return; }
       if (e.button === 0) castLine();
       if (e.button === 2) {
@@ -2438,7 +2866,7 @@
       camera.rotation.y = state.yaw;
       camera.rotation.x = state.pitch;
 
-      if (state.started && !state.inventoryOpen) {
+      if (state.started && !state.inventoryOpen && !state.dialogueOpen) {
         const list = state.location === 'interior' ? interiorColliders : exteriorColliders;
         if (state.ridingBike && bikeObj) {
           const gas = state.keys['KeyW'] || state.bikeTouch.gas;
@@ -2482,13 +2910,6 @@
             1.78 + Math.sin(t * 10) * 0.015 * Math.min(1, Math.abs(state.bikeSpeed) / 6),
             bikeObj.position.z + Math.sin(state.bikeHeading) * 0.28
           );
-          if (Math.abs(state.bikeSpeed) > 0.6) {
-            state.bikeTickTimer -= dt;
-            if (state.bikeTickTimer <= 0) {
-              Sound.bikeTick(Math.abs(state.bikeSpeed) / 11.5);
-              state.bikeTickTimer = Math.max(0.08, 0.28 - Math.abs(state.bikeSpeed) * 0.016);
-            }
-          }
           promptEl.classList.add('hidden');
         } else {
           const speed = 4.2;
@@ -2544,9 +2965,40 @@
       }
 
       if (bobberGroup.visible) {
-        bobberGroup.position.y = state.fishingPhase === 'bite'
-          ? -0.34 + Math.sin(t * 18) * 0.055
-          : -0.14 + Math.sin(t * 3.2) * 0.025;
+        if (state.castAnim > 0) {
+          state.castAnim = Math.min(1, state.castAnim + dt * 1.45);
+          const p = state.castAnim;
+          if (p < 0.32) {
+            const k = p / 0.32;
+            fpRodGroup.rotation.x = 0.25 + k * 0.72;
+            fpRodGroup.position.y = -0.26 + k * 0.14;
+            rodTipMarker.getWorldPosition(bobberGroup.position);
+          } else if (p < 0.62) {
+            const k = (p - 0.32) / 0.30;
+            const ease = 1 - Math.pow(1 - k, 3);
+            fpRodGroup.rotation.x = 0.97 - ease * 1.25;
+            fpRodGroup.position.y = -0.12 - ease * 0.18;
+            bobberGroup.position.lerpVectors(state.castStartPos, state.castTargetPos, k * 0.55);
+            bobberGroup.position.y += Math.sin(k * Math.PI * 0.6) * 2.1;
+          } else {
+            const k = (p - 0.62) / 0.38;
+            const ease = 1 - Math.pow(1 - k, 2);
+            fpRodGroup.rotation.x = -0.28 + ease * 0.53 + Math.sin(k * Math.PI) * 0.08;
+            fpRodGroup.position.y = -0.30 + ease * 0.04;
+            bobberGroup.position.lerpVectors(state.castStartPos, state.castTargetPos, 0.55 + k * 0.45);
+            bobberGroup.position.y += Math.sin((0.55 + k * 0.45) * Math.PI) * 2.1;
+          }
+          if (state.castAnim >= 1) {
+            state.castAnim = 0;
+            fpRodGroup.rotation.x = 0.25;
+            fpRodGroup.position.y = -0.26;
+            bobberGroup.position.copy(state.castTargetPos);
+          }
+        } else {
+          bobberGroup.position.y = state.fishingPhase === 'bite'
+            ? -0.34 + Math.sin(t * 18) * 0.055
+            : -0.14 + Math.sin(t * 3.2) * 0.025;
+        }
         const tipWorld = new THREE.Vector3();
         rodTipMarker.getWorldPosition(tipWorld);
         fishingLine.geometry.setFromPoints([tipWorld, new THREE.Vector3(bobberGroup.position.x, bobberGroup.position.y + 0.14, bobberGroup.position.z)]);
@@ -2570,6 +3022,11 @@
       if (window.__dadTorso) {
         window.__dadTorso.position.y = 0.56 + Math.sin(t * 2.1) * 0.012;
       }
+      if (window.__tolikTorso) {
+        window.__tolikTorso.position.y = 0.72 + Math.sin(t * 2.4 + 1.0) * 0.01;
+      }
+
+      _v.guard();
 
       try {
         if (composer) composer.render();
