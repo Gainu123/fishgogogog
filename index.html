@@ -264,6 +264,19 @@
 
   <!-- Start Screen -->
   <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-black/80 via-stone-950/75 to-black/90 backdrop-blur-sm">
+    <!-- Secret Key Input (Top-Left of Start Screen) -->
+    <div class="fixed top-4 left-4 z-50 panel-glass rounded-xl p-2.5 w-64 sm:w-72 text-left">
+      <div class="flex gap-2">
+        <input id="promo-input" type="text" placeholder="Спец. ключ" autocomplete="off"
+          class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/55 border border-stone-700/70 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-400/70" />
+        <button id="promo-btn" type="button"
+          class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/50 text-xs font-bold text-amber-100 cursor-pointer transition shrink-0">
+          Ввести
+        </button>
+      </div>
+      <div id="promo-status" class="text-[11px] mt-1 min-h-[14px] text-stone-400"></div>
+    </div>
+
     <div class="panel-glass rounded-2xl p-8 sm:p-10 max-w-md w-full text-center">
       <div class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-[0.18em] uppercase mb-4">
         3D Симулятор рыбалки v2.2.5
@@ -980,7 +993,8 @@
       uksus_life: { title: 'Уксусная жизнь', desc: 'вы посмотрели на 2 главного персонажа' },
       ancient_ages: { title: 'Старинные века', desc: 'ты как старые человек, рыбу руками ловишь' },
       bomzh: { title: 'Бомж', desc: 'тебе нечего есть' },
-      deadman: { title: 'Мертвец', desc: 'вы возрадились, а в жизни бы нет' }
+      deadman: { title: 'Мертвец', desc: 'вы возрадились, а в жизни бы нет' },
+      matyash_found: { title: 'МАТЯШ ОБНАРУЖЕН', desc: 'ты ввел код правильно, 12к уже на балике' }
     });
 
     const _v = (() => {
@@ -1003,7 +1017,7 @@
           return true;
         },
         add(n) {
-          if (!_chk() || typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 10000) return false;
+          if (!_chk() || typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 12000) return false;
           const next = (_a ^ _k) + Math.floor(n);
           _a = next ^ _k;
           _s = ((_a * 31) ^ 0x5a3c) >>> 0;
@@ -1073,6 +1087,7 @@
               fl: _clampInt(state.fleshCount, 999),
               hu: Math.max(0, Math.min(100, Math.round(state.hunger))),
               b: state.bikeBought ? 1 : 0,
+              pk: state.promoUsed ? 1 : 0,
               ach: state.achievements || {},
               f: {
                 okun: _clampInt(state.fishCounts.okun, 999),
@@ -1110,6 +1125,7 @@
             state.fleshCount = _clampInt(d.fl, 999);
             state.hunger = typeof d.hu === 'number' && Number.isFinite(d.hu) ? Math.max(0, Math.min(100, d.hu)) : 100;
             state.bikeBought = d.b === 1;
+            state.promoUsed = d.pk === 1;
             if (d.ach && typeof d.ach === 'object') {
               state.achievements = {};
               Object.keys(ACHIEVEMENTS).forEach((k) => { if (d.ach[k] === 1) state.achievements[k] = 1; });
@@ -1180,7 +1196,8 @@
       castTargetPos: new THREE.Vector3(),
       currentInteractable: null,
       optEnabled: false,
-      upscalerEnabled: false
+      upscalerEnabled: false,
+      promoUsed: false
     };
 
     // =========================================================================
@@ -3300,49 +3317,84 @@
 
     function applyGraphicsSettings() {
       // 1) Optimization: remove birch trees, clamp view distance, cap textures <= 1080px, strict FOV frustum culling
-      birchObjects.forEach((o) => { o.visible = !state.optEnabled; });
-      camera.far = state.optEnabled ? 95 : 260;
+      const opt = !!state.optEnabled;
+      birchObjects.forEach((obj) => { obj.visible = !opt; });
+      camera.far = opt ? 95 : 260;
       camera.updateProjectionMatrix();
-
       scene.traverse((obj) => {
         if (obj.isMesh) {
           obj.frustumCulled = true;
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => {
-            if (!m) return;
-            ['map', 'bumpMap'].forEach((k) => {
-              const tex = m[k];
-              if (tex && tex.image && state.optEnabled) {
-                if (tex.image.width > 1080 || tex.image.height > 1080) {
-                  tex.minFilter = THREE.LinearFilter;
-                  tex.generateMipmaps = false;
-                  tex.needsUpdate = true;
-                }
-                tex.anisotropy = 1;
-              } else if (tex && !state.optEnabled) {
-                tex.anisotropy = maxAniso;
-              }
-            });
-          });
+          if (opt && obj.material && obj.material.map) {
+            obj.material.map.anisotropy = 1;
+          }
         }
       });
 
-      // 2) Upscaler (CS2-style): render at reduced internal resolution and upscale via CSS to full viewport
+      // 2) Upscaler (CS2-style): render at reduced internal resolution and stretch to full viewport
       const w = window.innerWidth;
       const h = window.innerHeight;
       const scale = state.upscalerEnabled ? 0.65 : 1.0;
-      const pr = state.upscalerEnabled ? 1 : Math.min(window.devicePixelRatio, 2);
+      const pr = Math.min(window.devicePixelRatio || 1, opt ? 1.0 : 2.0) * scale;
       renderer.setPixelRatio(pr);
-      renderer.setSize(Math.floor(w * scale), Math.floor(h * scale), false);
+      renderer.setSize(w, h, false);
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
       renderer.domElement.style.imageRendering = state.upscalerEnabled ? 'auto' : '';
-      if (composer) composer.setSize(Math.floor(w * scale), Math.floor(h * scale));
-      if (bloomPass) bloomPass.resolution.set(Math.floor(w * scale), Math.floor(h * scale));
+      if (composer) composer.setSize(w, h);
+      if (bloomPass) bloomPass.resolution.set(w * pr, h * pr);
       if (fxaaPass) {
-        fxaaPass.material.uniforms['resolution'].value.set(1 / (Math.floor(w * scale) * pr), 1 / (Math.floor(h * scale) * pr));
+        fxaaPass.material.uniforms['resolution'].value.set(1 / (w * pr), 1 / (h * pr));
       }
     }
+
+    // Secret promo key verifier (stored as salted hash, never plain text)
+    function _promoHash(val) {
+      const salt = 'm4ty4sh_k3y_s4lt_91827';
+      let h1 = 2166136261 >>> 0;
+      const full = salt + '|' + val + '|' + salt.split('').reverse().join('');
+      for (let i = 0; i < full.length; i++) {
+        h1 ^= full.charCodeAt(i);
+        h1 = Math.imul(h1, 16777619) >>> 0;
+      }
+      return h1.toString(16);
+    }
+    const _PROMO_HASH = _promoHash(String.fromCharCode(
+      1057, 1042, 1071, 1058, 1045, 1053, 1050, 1054, 95, 1051, 1054, 1061, 50, 50, 56, 95, 49, 50, 1050, 1052, 1054, 1053, 1045, 1058
+    ));
+    function _verifyPromoKey(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return false;
+      return _promoHash(val) === _PROMO_HASH;
+    }
+
+    const promoInput = document.getElementById('promo-input');
+    const promoBtn = document.getElementById('promo-btn');
+    const promoStatus = document.getElementById('promo-status');
+    function _handlePromoSubmit() {
+      if (state.promoUsed) {
+        promoStatus.textContent = 'Ключ уже использован';
+        promoStatus.className = 'text-[11px] mt-1.5 min-h-[16px] text-amber-300';
+        return;
+      }
+      const val = promoInput ? promoInput.value.trim() : '';
+      if (!val) return;
+      if (_verifyPromoKey(val)) {
+        state.promoUsed = true;
+        _v.add(12000);
+        unlockAchievement('matyash_found');
+        _SAVE.save();
+        if (promoInput) promoInput.value = '';
+        promoStatus.textContent = '+12000 монет начислено!';
+        promoStatus.className = 'text-[11px] mt-1.5 min-h-[16px] text-emerald-300 font-semibold';
+      } else {
+        promoStatus.textContent = 'Неверный ключ';
+        promoStatus.className = 'text-[11px] mt-1.5 min-h-[16px] text-red-400';
+      }
+    }
+    if (promoBtn) promoBtn.addEventListener('click', _handlePromoSubmit);
+    if (promoInput) promoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); _handlePromoSubmit(); }
+    });
 
     document.getElementById('play-btn').addEventListener('click', () => {
       Sound.init();
