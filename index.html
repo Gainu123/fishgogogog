@@ -97,6 +97,16 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Steam-like Achievement Toast */
+    .ach-toast {
+      animation: achInOut 4.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes achInOut {
+      0% { opacity: 0; transform: translateY(28px) scale(0.95); }
+      10% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(16px) scale(0.96); }
+    }
     /* Mobile Touch Controls (compact & neat) */
     .touch-pad {
       position: fixed;
@@ -181,12 +191,12 @@
       </div>
     </div>
 
-    <!-- Minimalist Reel Progress Bar (near crosshair) -->
+    <!-- Minimalist Reel / Hand-Fishing Progress Bar (near crosshair) -->
     <div id="reel-progress-wrap" class="fixed top-[56%] left-1/2 -translate-x-1/2 w-44 hidden flex-col items-center gap-1 pointer-events-none z-30">
       <div class="w-full h-2 rounded-full bg-black/75 border border-emerald-400/50 overflow-hidden shadow-lg">
         <div id="reel-progress-fill" class="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-75" style="width: 0%"></div>
       </div>
-      <div class="text-[11px] font-bold tracking-wider uppercase text-emerald-200 drop-shadow">
+      <div id="reel-progress-label" class="text-[11px] font-bold tracking-wider uppercase text-emerald-200 drop-shadow">
         Вываживание
       </div>
     </div>
@@ -215,6 +225,9 @@
 
   <!-- Toast Notifications -->
   <div id="toast-container" class="fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- Steam-like Achievement Notifications (Bottom-Right) -->
+  <div id="ach-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col items-end gap-2"></div>
 
   <!-- Compact Mobile Touch Controls (shown on touch devices) -->
   <div id="mobile-controls" class="hidden">
@@ -253,13 +266,13 @@
   <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-black/80 via-stone-950/75 to-black/90 backdrop-blur-sm">
     <div class="panel-glass rounded-2xl p-8 sm:p-10 max-w-md w-full text-center">
       <div class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-[0.18em] uppercase mb-4">
-        3D Симулятор рыбалки
+        3D Симулятор рыбалки v2.2
       </div>
       <h1 class="text-4xl font-black tracking-tight text-stone-100 mb-2">
         Fish Simulator
       </h1>
       <p class="text-stone-400 text-sm mb-6">
-        Толик, снасти в гараже. Озеро за двором.
+        Лёша, снасти в гараже. Озеро за двором.
       </p>
       <div class="text-xs text-stone-300 bg-black/45 rounded-xl p-4 mb-6 text-left space-y-1.5 border border-stone-700/60">
         <div class="flex justify-between"><span>Передвижение</span><span class="text-amber-300 font-semibold">WASD</span></div>
@@ -384,6 +397,13 @@
           <circle cx="32" cy="32" r="6" fill="#facc15"/>
           <path d="M26 32 H38" stroke="#dc2626" stroke-width="3"/>
         </svg>`,
+      flesh: `
+        <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 26 C18 14, 46 14, 48 26 C52 38, 44 52, 32 50 C18 52, 12 38, 16 26 Z" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/>
+          <path d="M24 26 Q32 34 40 24" stroke="#fca5a5" stroke-width="2.4"/>
+          <circle cx="26" cy="38" r="3" fill="#450a0a"/>
+          <circle cx="38" cy="36" r="2.5" fill="#991b1b"/>
+        </svg>`,
       okun: `
         <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
           <path d="M10 32 C18 18, 38 18, 48 32 C38 46, 18 46, 10 32 Z" fill="#3f6212" stroke="#a3e635" stroke-width="1.8"/>
@@ -488,6 +508,12 @@
         this.init();
         [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
           setTimeout(() => this.tone(n, 'triangle', 0.22, 0.11), i * 85);
+        });
+      },
+      achievement() {
+        this.init();
+        [587.33, 880.0, 1174.66].forEach((n, i) => {
+          setTimeout(() => this.tone(n, 'sine', 0.26, 0.09), i * 95);
         });
       }
     };
@@ -927,8 +953,17 @@
     };
 
     // =========================================================================
-    // 4. GAME STATE & ANTI-TAMPER COIN VAULT + SIGNED LOCALSTORAGE
+    // 4. GAME STATE, ACHIEVEMENTS & ANTI-TAMPER COIN VAULT + SIGNED LOCALSTORAGE
     // =========================================================================
+    const ACHIEVEMENTS = Object.freeze({
+      first_step: { title: 'Первый шаг', desc: 'удочка взята, можно и рыбу ловить.' },
+      talk_dad: { title: 'Разговор всегда интересно', desc: 'ты умеешь говорить?' },
+      uksus_life: { title: 'Уксусная жизнь', desc: 'вы посмотрели на 2 главного персонажа' },
+      ancient_ages: { title: 'Старинные века', desc: 'ты как старые человек, рыбу руками ловишь' },
+      bomzh: { title: 'Бомж', desc: 'тебе нечего есть' },
+      deadman: { title: 'Мертвец', desc: 'вы возрадились, а в жизни бы нет' }
+    });
+
     const _v = (() => {
       const _k = ((Math.random() * 9e5) | 0) + 1337;
       let _a = 0 ^ _k;
@@ -974,7 +1009,7 @@
     })();
 
     const _SAVE = (() => {
-      const _KEY = 'fs3d_s_v2';
+      const _KEY = 'fs3d_s_v3';
       const _SALT = 't0l1k_f1sh_0x9a3e7c';
       const _hash = (str) => {
         let h = 2166136261 >>> 0;
@@ -1016,8 +1051,10 @@
               co: _clampInt(state.cornCount, 999),
               ok: _clampInt(state.okroshkaCount, 999),
               rbc: _clampInt(state.redbullCount, 999),
+              fl: _clampInt(state.fleshCount, 999),
               hu: Math.max(0, Math.min(100, Math.round(state.hunger))),
               b: state.bikeBought ? 1 : 0,
+              ach: state.achievements || {},
               f: {
                 okun: _clampInt(state.fishCounts.okun, 999),
                 karas: _clampInt(state.fishCounts.karas, 999),
@@ -1051,8 +1088,13 @@
             state.cornCount = _clampInt(d.co, 999);
             state.okroshkaCount = _clampInt(d.ok, 999);
             state.redbullCount = _clampInt(d.rbc, 999);
+            state.fleshCount = _clampInt(d.fl, 999);
             state.hunger = typeof d.hu === 'number' && Number.isFinite(d.hu) ? Math.max(0, Math.min(100, d.hu)) : 100;
             state.bikeBought = d.b === 1;
+            if (d.ach && typeof d.ach === 'object') {
+              state.achievements = {};
+              Object.keys(ACHIEVEMENTS).forEach((k) => { if (d.ach[k] === 1) state.achievements[k] = 1; });
+            }
             if (d.f && typeof d.f === 'object') {
               state.fishCounts.okun = _clampInt(d.f.okun, 999);
               state.fishCounts.karas = _clampInt(d.f.karas, 999);
@@ -1084,6 +1126,7 @@
       cornCount: 0,
       okroshkaCount: 0,
       redbullCount: 0,
+      fleshCount: 0,
       rodHasWorm: false,
       rodBaitType: null,
       rodEquipped: false,
@@ -1091,6 +1134,10 @@
       redbullFreezeTimer: 0,
       diggingManure: false,
       digManureTimer: 0,
+      handFishing: false,
+      handFishTimer: 0,
+      handFishStartPos: new THREE.Vector3(),
+      achievements: {},
       bikeBought: false,
       ridingBike: false,
       bikeSpeed: 0,
@@ -1104,6 +1151,7 @@
       reelProgress: 0,
       biteTimerId: null,
       bobberPos: new THREE.Vector3(),
+      castPlayerPos: new THREE.Vector3(),
       yaw: Math.PI * 0.12,
       pitch: 0,
       keys: {},
@@ -1474,6 +1522,8 @@
     // =========================================================================
     // 7. INTERIOR HOUSE
     // =========================================================================
+    let uksusPosterMesh;
+
     function buildInterior() {
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), Materials.woodFloor());
       floor.rotation.x = -Math.PI / 2;
@@ -1569,6 +1619,7 @@
       const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 1.48), Materials.mellstroyPoster());
       poster.position.set(4.15, 1.65, -5.64);
       interiorGroup.add(poster);
+      uksusPosterMesh = poster;
 
       addBox(interiorGroup, 1.45, 0.78, 0.92, woodMat, -3.5, 0.39, 3.6, interiorColliders);
       const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0x86efac, transparent: true, opacity: 0.78, roughness: 0.08, metalness: 0.15 }));
@@ -1662,9 +1713,20 @@
     // =========================================================================
     let waterMesh, waterMat, bigWaterMesh, bigWaterMat;
     let bikeObj, bikeSteerPivot, bikeWheelFront, bikeWheelRear, bikeCrankPivot;
+    let wormsPickupMesh, jarLidMesh, rodPickupMesh;
     const lakeCenter = { x: 0, z: -26 };
     const bigLakeCenter = { x: 54, z: -48 };
     const canteenCenter = { x: 92, z: -6 };
+
+    function isPointInWater(x, z) {
+      const dx = (x - lakeCenter.x) / 12.6;
+      const dz = (z - lakeCenter.z) / 8.8;
+      if ((dx * dx + dz * dz) < 1.0) return 'small';
+      const bdx = (x - bigLakeCenter.x) / 16.6;
+      const bdz = (z - bigLakeCenter.z) / 12.6;
+      if ((bdx * bdx + bdz * bdz) < 1.0) return 'big';
+      return null;
+    }
 
     function terrainHeight(x, z) {
       const dx = (x - lakeCenter.x) / 13.5;
@@ -1982,6 +2044,8 @@
       const jarLid = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 14), chromeMat);
       jarLid.position.set(gx + 0.85, 1.08, gz + 2.1);
       exteriorGroup.add(wormsPickup, jarLid);
+      wormsPickupMesh = wormsPickup;
+      jarLidMesh = jarLid;
 
       interactables.push({
         mesh: wormsPickup,
@@ -2010,6 +2074,7 @@
       rodPickup.rotation.z = Math.PI / 2;
       rodPickup.position.set(gx - 0.1, 0.92, gz + 1.95);
       exteriorGroup.add(rodPickup);
+      rodPickupMesh = rodPickup;
 
       interactables.push({
         mesh: rodPickup,
@@ -2022,6 +2087,7 @@
           rodPickup.visible = false;
           Sound.pickup();
           showToast('Вы взяли удочку! Нажмите [1], чтобы достать её.', 'green');
+          unlockAchievement('first_step');
           _SAVE.save();
           updateHUD();
         }
@@ -2267,10 +2333,19 @@
       // Wooden Dock / Pier at Big Lake
       addBox(exteriorGroup, 2.6, 0.22, 6.2, new THREE.MeshStandardMaterial({ color: 0x694a2e, roughness: 0.9 }), bigLakeCenter.x, 0.12, bigLakeCenter.z + 13.5);
 
-      // NPC Tolik (~12 y.o., ~164 cm, curly hair, round glasses, detailed face & body)
+      // Hand-fishing interactable on Big Lake water surface
+      interactables.push({
+        mesh: bigWaterMesh,
+        group: 'exterior',
+        label: '[E] Ловить плотву руками (7 сек)',
+        maxDist: 10.5,
+        onInteract: () => startHandFishing()
+      });
+
+      // NPC Tolik (~12 y.o., ~164 cm, curly hair, round glasses, standing closer to water with cast rod & visible line)
       const tolikGroup = new THREE.Group();
-      tolikGroup.position.set(bigLakeCenter.x - 2.6, 0, bigLakeCenter.z + 15.8);
-      tolikGroup.rotation.y = Math.PI * 0.18;
+      tolikGroup.position.set(bigLakeCenter.x - 2.6, 0, bigLakeCenter.z + 12.9);
+      tolikGroup.rotation.y = Math.PI;
 
       const tSkinMat = new THREE.MeshStandardMaterial({ color: 0xebc2a0, roughness: 0.62 });
       const tCheekMat = new THREE.MeshStandardMaterial({ color: 0xe2a08c, roughness: 0.72 });
@@ -2323,6 +2398,21 @@
         thumb.position.set(ax < 0 ? ax * 1.05 + 0.038 : ax * 1.05 - 0.038, 0.032, 0.055);
         tolikTorso.add(shoulder, upperArm, forearm, hand, thumb);
       });
+
+      // Tolik's fishing rod cast into the Big Lake with visible line & bobber
+      const tRod = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.015, 2.3, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+      tRod.rotation.x = Math.PI / 2 - 0.32;
+      tRod.position.set(0.24, 0.42, 1.05);
+      tolikTorso.add(tRod);
+      const tLineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(bigLakeCenter.x - 2.84, 1.50, bigLakeCenter.z + 10.75),
+        new THREE.Vector3(bigLakeCenter.x - 2.84, -0.12, bigLakeCenter.z + 6.5)
+      ]);
+      const tLine = new THREE.Line(tLineGeo, new THREE.LineBasicMaterial({ color: 0xe2e8f0 }));
+      exteriorGroup.add(tLine);
+      const tBobber = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }));
+      tBobber.position.set(bigLakeCenter.x - 2.84, -0.13, bigLakeCenter.z + 6.5);
+      exteriorGroup.add(tBobber);
 
       // Detailed sculpted head (~164 cm top height)
       const tHeadGroup = new THREE.Group();
@@ -2452,10 +2542,31 @@
     camera.position.set(-2.5, 1.7, -2.5);
 
     // =========================================================================
-    // 9. UI, INVENTORY, TRANSITIONS & FISHING LOGIC
+    // 9. UI, ACHIEVEMENTS, INVENTORY, TRANSITIONS & FISHING LOGIC
     // =========================================================================
     const fadeEl = document.getElementById('fade-overlay');
     const toastContainer = document.getElementById('toast-container');
+    const achContainer = document.getElementById('ach-container');
+
+    function unlockAchievement(key) {
+      const def = ACHIEVEMENTS[key];
+      if (!def || state.achievements[key]) return;
+      state.achievements[key] = 1;
+      _SAVE.save();
+      Sound.achievement();
+      const el = document.createElement('div');
+      el.className = 'ach-toast panel-glass rounded-xl px-4 py-3 border border-amber-400/60 shadow-2xl flex items-center gap-3 max-w-[290px]';
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center shrink-0 text-amber-300 font-black text-base">★</div>
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">Достижение получено</div>
+          <div class="text-xs font-extrabold text-stone-100 leading-tight">${def.title}</div>
+          <div class="text-[11px] text-stone-300 leading-tight mt-0.5">${def.desc}</div>
+        </div>
+      `;
+      achContainer.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
 
     function showToast(msg, type = 'amber') {
       const styles = {
@@ -2489,6 +2600,7 @@
           state.yaw = 0; state.pitch = 0;
         } else {
           reelIn(true);
+          cancelHandFishing();
           interiorGroup.visible = true;
           exteriorGroup.visible = false;
           scene.background = new THREE.Color(0x1a1512);
@@ -2511,6 +2623,8 @@
         hotbarRod.classList.toggle('border-amber-400', state.rodEquipped);
       } else {
         rodLabel.textContent = 'Удочка (нет)';
+        hotbarRod.classList.add('opacity-55');
+        hotbarRod.classList.remove('border-amber-400');
       }
 
       const hungerFill = document.getElementById('hunger-fill');
@@ -2525,6 +2639,9 @@
       }
       if (hungerWarn) {
         hungerWarn.classList.toggle('hidden', state.hunger > 0);
+      }
+      if (state.started && state.hunger <= 0) {
+        unlockAchievement('bomzh');
       }
     }
 
@@ -2558,12 +2675,99 @@
     const canteenChoices = document.getElementById('canteen-choices');
 
     function startDigManure() {
-      if (state.diggingManure || state.ridingBike) return;
+      if (state.diggingManure || state.ridingBike || state.handFishing) return;
       state.diggingManure = true;
       state.digManureTimer = 1.65;
       leftArmGroup.visible = true;
       if (state.rodEquipped) fpRodGroup.visible = false;
       showToast('Вы роетесь руками в навозе...', 'amber');
+    }
+
+    const reelProgressWrap = document.getElementById('reel-progress-wrap');
+    const reelProgressFill = document.getElementById('reel-progress-fill');
+    const reelProgressLabel = document.getElementById('reel-progress-label');
+
+    function startHandFishing() {
+      if (state.handFishing || state.ridingBike || state.fishingPhase !== 'idle' || state.diggingManure) return;
+      if (state.location !== 'exterior') return;
+      const nearBig = Math.hypot(camera.position.x - bigLakeCenter.x, camera.position.z - bigLakeCenter.z) < 20;
+      if (!nearBig) { showToast('Ловить руками можно только на 2 озере', 'amber'); return; }
+      state.handFishing = true;
+      state.handFishTimer = 0;
+      state.handFishStartPos.copy(camera.position);
+      leftArmGroup.visible = true;
+      if (state.rodEquipped) fpRodGroup.visible = false;
+      reelProgressLabel.textContent = 'Ловля руками';
+      reelProgressFill.style.width = '0%';
+      reelProgressWrap.classList.remove('hidden');
+      reelProgressWrap.classList.add('flex');
+      showToast('Ловля плотвы руками (7 сек)...', 'amber');
+    }
+
+    function cancelHandFishing() {
+      if (!state.handFishing) return;
+      state.handFishing = false;
+      state.handFishTimer = 0;
+      armGroup.position.set(0.30, -0.33, -0.44);
+      armGroup.rotation.x = 0;
+      leftArmGroup.visible = false;
+      leftArmGroup.position.set(-0.28, -0.48, -0.52);
+      leftArmGroup.rotation.x = 0;
+      if (state.rodEquipped) fpRodGroup.visible = true;
+      reelProgressLabel.textContent = 'Вываживание';
+      reelProgressWrap.classList.add('hidden');
+      reelProgressWrap.classList.remove('flex');
+    }
+
+    function dieAndRespawnFromFlesh() {
+      toggleInventory(false);
+      fadeEl.classList.add('active');
+      if (state.fishingPhase !== 'idle') reelIn(true);
+      cancelHandFishing();
+      if (state.ridingBike) dismountBike();
+
+      setTimeout(() => {
+        _v.set(0);
+        state.hasRod = false;
+        state.hasWormsJar = false;
+        state.wormsCount = 5;
+        state.cornCount = 0;
+        state.okroshkaCount = 0;
+        state.redbullCount = 0;
+        state.fleshCount = 0;
+        state.rodHasWorm = false;
+        state.rodBaitType = null;
+        state.rodEquipped = false;
+        state.hunger = 100;
+        state.redbullFreezeTimer = 0;
+        state.bikeBought = false;
+        state.fishCounts = { okun: 0, karas: 0, karp: 0, plotva: 0, leshch: 0 };
+        fpRodGroup.visible = false;
+
+        if (rodPickupMesh) rodPickupMesh.visible = true;
+        if (wormsPickupMesh) wormsPickupMesh.visible = true;
+        if (jarLidMesh) jarLidMesh.visible = true;
+        if (bikeObj) {
+          bikeObj.position.set(2.8, 0, 4.1);
+          bikeObj.rotation.set(0, -0.5, 0);
+          state.bikeHeading = -0.5;
+        }
+
+        state.location = 'interior';
+        interiorGroup.visible = true;
+        exteriorGroup.visible = false;
+        scene.background = new THREE.Color(0x1a1512);
+        scene.fog = new THREE.FogExp2(0x1a1512, 0.032);
+        camera.position.set(-2.5, 1.7, -2.5);
+        state.yaw = Math.PI * 0.12;
+        state.pitch = 0;
+
+        unlockAchievement('deadman');
+        _SAVE.save();
+        updateHUD();
+        showToast('Вы умерли от плоти и возродились дома. Всё сброшено.', 'red');
+        fadeEl.classList.remove('active');
+      }, 450);
     }
 
     function openCanteenDialogue() {
@@ -2595,7 +2799,8 @@
       const items = [
         { label: 'кукуруза - 30 рыб монет', price: 30, buy: () => { state.cornCount += 1; showToast('Куплена кукуруза!', 'green'); } },
         { label: 'окрошка - 60 рыб монет', price: 60, buy: () => { state.okroshkaCount += 1; showToast('Куплена окрошка!', 'green'); } },
-        { label: 'энергетик Red Bull - 90 монет', price: 90, buy: () => { state.redbullCount += 1; showToast('Куплен Red Bull!', 'green'); } }
+        { label: 'энергетик Red Bull - 90 монет', price: 90, buy: () => { state.redbullCount += 1; showToast('Куплен Red Bull!', 'green'); } },
+        { label: 'Плоть - 1 рыб монета', price: 1, buy: () => { state.fleshCount += 1; showToast('Куплена Плоть!', 'amber'); } }
       ];
       items.forEach((it) => {
         const btn = document.createElement('button');
@@ -2629,6 +2834,7 @@
 
     function openDadDialogue() {
       if (!state.started || state.inventoryOpen || state.dialogueOpen) return;
+      unlockAchievement('talk_dad');
       state.dialogueOpen = true;
       document.exitPointerLock?.();
       dadModal.classList.remove('hidden');
@@ -2645,8 +2851,8 @@
 
     function renderDadMain() {
       dadText.textContent = state.bikeBought
-        ? 'Здорово, Толик! Велик уже твой — хочешь продать улов?'
-        : 'Здорово, Толик! Принеси 1 окуня за велик, или продай рыбу за монеты.';
+        ? 'Здорово, Лёша! Велик уже твой — хочешь продать улов?'
+        : 'Здорово, Лёша! Принеси 1 окуня за велик, или продай рыбу за монеты.';
       dadChoices.innerHTML = '';
 
       if (!state.bikeBought) {
@@ -2659,7 +2865,7 @@
             state.bikeBought = true;
             _SAVE.save();
             Sound.catchFish();
-            dadText.textContent = 'Толик, велик твой! Кататься можешь прям сейчас.';
+            dadText.textContent = 'Лёша, велик твой! Кататься можешь прям сейчас.';
             dadChoices.innerHTML = '';
             const okBtn = document.createElement('button');
             okBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/45 hover:bg-emerald-700/65 border border-emerald-400/60 text-sm font-semibold text-emerald-100 cursor-pointer transition';
@@ -2747,20 +2953,20 @@
       document.exitPointerLock?.();
       tolikModal.classList.remove('hidden');
       tolikModal.classList.add('flex');
-      tolikText.textContent = 'Привет, что тебе надо? Я расскажу и помогу если нужна помощь.';
+      tolikText.textContent = 'Здорово, Лёша! Я тут сам закинул — тихо пока, но клёв отличный.';
       tolikChoices.innerHTML = '';
 
       const qBtn = document.createElement('button');
       qBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-400/50 text-sm font-semibold text-amber-100 cursor-pointer transition';
-      qBtn.textContent = 'Какие рыбы тут клюют?';
+      qBtn.textContent = 'На что лучше ловить?';
       qBtn.onclick = () => {
-        tolikText.textContent = 'Здесь ловятся рыба такие как карп, плотва, карась, лещ.';
+        tolikText.textContent = 'Тут клюют карп, плотва, карась и лещ. На кукурузу берёт только карп, и только в этом озере!';
         tolikChoices.innerHTML = '';
         const thxBtn = document.createElement('button');
         thxBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/45 hover:bg-emerald-700/65 border border-emerald-400/60 text-sm font-semibold text-emerald-100 cursor-pointer transition';
-        thxBtn.textContent = 'Спасибо';
+        thxBtn.textContent = 'Спасибо, удачной рыбалки!';
         thxBtn.onclick = () => {
-          showToast('Толик: Не за что!', 'green');
+          showToast('Толик: И тебе ни хвоста ни чешуи, Лёша!', 'green');
           closeTolikDialogue();
         };
         tolikChoices.appendChild(thxBtn);
@@ -2802,6 +3008,7 @@
         state.cornCount > 0 ? { id: 'corn', title: 'Кукуруза', icon: Icons.corn, sub: 'На карпа (2 озеро)', subColor: 'text-yellow-300', badge: state.cornCount } : null,
         state.okroshkaCount > 0 ? { id: 'okroshka', title: 'Окрошка', icon: Icons.okroshka, sub: '+80% голода', subColor: 'text-lime-300', badge: state.okroshkaCount, canDrink: true } : null,
         state.redbullCount > 0 ? { id: 'redbull', title: 'Red Bull', icon: Icons.redbull, sub: '50% + 2 мин', subColor: 'text-sky-300', badge: state.redbullCount, canDrink: true } : null,
+        state.fleshCount > 0 ? { id: 'flesh', title: 'Плоть', icon: Icons.flesh, sub: 'Смертельно опасно', subColor: 'text-red-400', badge: state.fleshCount, canEatFlesh: true } : null,
         state.fishCounts.okun > 0 ? { id: 'okun', title: 'Окунь', icon: Icons.okun, sub: 'Улов', subColor: 'text-sky-300', badge: state.fishCounts.okun } : null,
         state.fishCounts.karas > 0 ? { id: 'karas', title: 'Карась', icon: Icons.karas, sub: 'Улов', subColor: 'text-amber-300', badge: state.fishCounts.karas } : null,
         state.fishCounts.karp > 0 ? { id: 'karp', title: 'Карп', icon: Icons.karp, sub: 'Улов', subColor: 'text-orange-300', badge: state.fishCounts.karp } : null,
@@ -2860,6 +3067,7 @@
           </div>
           ${slot.canBait ? `<button data-bait="1" class="mt-2 w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/70 text-xs font-bold text-white cursor-pointer">Насадить наживку</button>` : ''}
           ${slot.canDrink ? `<button data-drink="${slot.id}" class="mt-2 w-full py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 border border-sky-400/70 text-xs font-bold text-white cursor-pointer">Выпить</button>` : ''}
+          ${slot.canEatFlesh ? `<button data-eat-flesh="1" class="mt-2 w-full py-1.5 rounded-lg bg-red-700 hover:bg-red-600 border border-red-400/70 text-xs font-bold text-white cursor-pointer">Съесть</button>` : ''}
         `;
         const bBtn = el.querySelector('[data-bait="1"]');
         if (bBtn) {
@@ -2891,6 +3099,13 @@
             updateHUD();
           };
         }
+        const fBtn = el.querySelector('[data-eat-flesh]');
+        if (fBtn) {
+          fBtn.onclick = (e) => {
+            e.stopPropagation();
+            dieAndRespawnFromFlesh();
+          };
+        }
         invGrid.appendChild(el);
       });
     }
@@ -2899,13 +3114,17 @@
     document.getElementById('cancel-bait-btn').onclick = () => { state.selectingBait = false; renderInventory(); };
 
     function castLine() {
-      if (state.location !== 'exterior' || !state.rodEquipped || state.fishingPhase !== 'idle' || state.ridingBike) return;
-      const nearBigLake = Math.hypot(camera.position.x - bigLakeCenter.x, camera.position.z - bigLakeCenter.z) < 20 && camera.position.z < -12;
-      if (!nearBigLake && camera.position.z > -11.5) { showToast('Подойдите ближе к озеру', 'amber'); return; }
+      if (state.location !== 'exterior' || !state.rodEquipped || state.fishingPhase !== 'idle' || state.ridingBike || state.handFishing) return;
       if (!state.rodHasWorm) { showToast('Насадите наживку в инвентаре [O]', 'red'); return; }
 
       const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, state.yaw, 0));
-      state.castTargetPos.set(camera.position.x + forward.x * 6.5, -0.15, camera.position.z + forward.z * 6.5);
+      const tx = camera.position.x + forward.x * 6.5;
+      const tz = camera.position.z + forward.z * 6.5;
+      const waterHit = isPointInWater(tx, tz);
+      if (!waterHit) { showToast('Забрасывайте в воду!', 'amber'); return; }
+
+      state.castPlayerPos.copy(camera.position);
+      state.castTargetPos.set(tx, -0.15, tz);
       rodTipMarker.getWorldPosition(state.castStartPos);
       state.bobberPos.copy(state.castTargetPos);
       bobberGroup.position.copy(state.castStartPos);
@@ -2917,7 +3136,7 @@
       Sound.cast();
 
       // Corn ONLY gets bites in the 2nd (Big) lake
-      if (state.rodBaitType === 'corn' && !nearBigLake) {
+      if (state.rodBaitType === 'corn' && waterHit !== 'big') {
         showToast('На кукурузу здесь не клюёт (только во 2 озере)', 'amber');
         updateHUD();
         clearTimeout(state.biteTimerId);
@@ -2937,14 +3156,12 @@
       }, 10000);
     }
 
-    const reelProgressWrap = document.getElementById('reel-progress-wrap');
-    const reelProgressFill = document.getElementById('reel-progress-fill');
-
     function reelIn(silent = false) {
       clearTimeout(state.biteTimerId);
       state.isReeling = false;
       state.reelProgress = 0;
       leftArmGroup.visible = false;
+      reelProgressLabel.textContent = 'Вываживание';
       reelProgressWrap.classList.add('hidden');
       reelProgressWrap.classList.remove('flex');
       fpRodGroup.rotation.x = 0.25;
@@ -2952,7 +3169,7 @@
       fishingLine.visible = false;
 
       if (state.fishingPhase === 'bite' && !silent) {
-        const atBigLake = Math.hypot(camera.position.x - bigLakeCenter.x, camera.position.z - bigLakeCenter.z) < 20;
+        const atBigLake = isPointInWater(state.castTargetPos.x, state.castTargetPos.z) === 'big';
         if (state.rodBaitType === 'corn' && atBigLake) {
           state.fishCounts.karp += 1;
           showToast('Пойман: Карп', 'green');
@@ -3002,6 +3219,7 @@
       state.bikeSpeed = 0;
       state.bikeSteer = 0;
       if (state.fishingPhase !== 'idle') reelIn(true);
+      cancelHandFishing();
       state.rodEquipped = false;
       fpRodGroup.visible = false;
       if (isTouchDevice) {
@@ -3154,6 +3372,7 @@
     });
     document.getElementById('touch-rod-btn').addEventListener('click', () => {
       if (!state.hasRod) { showToast('Сначала возьмите удочку в гараже', 'amber'); return; }
+      if (state.handFishing) cancelHandFishing();
       state.rodEquipped = !state.rodEquipped;
       fpRodGroup.visible = state.rodEquipped;
       if (!state.rodEquipped && state.fishingPhase !== 'idle') reelIn(true);
@@ -3168,6 +3387,7 @@
       if (state.fishingPhase === 'bite') {
         state.isReeling = true;
         leftArmGroup.visible = true;
+        reelProgressLabel.textContent = 'Вываживание';
         reelProgressWrap.classList.remove('hidden');
         reelProgressWrap.classList.add('flex');
       } else if (state.fishingPhase === 'cast') {
@@ -3205,6 +3425,7 @@
       if (state.inventoryOpen) return;
       if (e.code === 'Digit1') {
         if (!state.hasRod) { showToast('Сначала возьмите удочку в гараже', 'amber'); return; }
+        if (state.handFishing) cancelHandFishing();
         state.rodEquipped = !state.rodEquipped;
         fpRodGroup.visible = state.rodEquipped;
         if (!state.rodEquipped && state.fishingPhase !== 'idle') reelIn(true);
@@ -3224,6 +3445,7 @@
         if (state.fishingPhase === 'bite') {
           state.isReeling = true;
           leftArmGroup.visible = true;
+          reelProgressLabel.textContent = 'Вываживание';
           reelProgressWrap.classList.remove('hidden');
           reelProgressWrap.classList.add('flex');
         } else if (state.fishingPhase === 'cast') {
@@ -3376,8 +3598,31 @@
             camera.position.y += (1.7 - camera.position.y) * 0.14;
           }
 
+          // Anti-bug: auto reel in if player walks >5m away from cast spot
+          if (state.fishingPhase !== 'idle') {
+            const castDist = Math.hypot(camera.position.x - state.castPlayerPos.x, camera.position.z - state.castPlayerPos.z);
+            if (castDist > 5.0) {
+              if (state.rodHasWorm && state.rodBaitType === 'worm') {
+                state.rodHasWorm = false;
+                state.rodBaitType = null;
+              } else if (state.wormsCount > 0) {
+                state.wormsCount -= 1;
+              }
+              reelIn(true);
+              _SAVE.save();
+              showToast('баги нельзя използовать, снят 1 червь', 'red');
+            }
+          }
+
           let closest = null, bestDist = Infinity;
           raycaster.setFromCamera(screenCenter, camera);
+          // Achievement: Look at Uksus poster
+          if (state.location === 'interior' && uksusPosterMesh && !state.achievements.uksus_life) {
+            const pHits = raycaster.intersectObject(uksusPosterMesh, false);
+            if (pHits.length > 0 && pHits[0].distance < 8.0) {
+              unlockAchievement('uksus_life');
+            }
+          }
           for (const item of interactables) {
             if (item.group !== state.location || !item.mesh.visible) continue;
             const hits = raycaster.intersectObject(item.mesh, true);
@@ -3403,6 +3648,32 @@
       }
       if (bigWaterMat && exteriorGroup.visible) {
         bigWaterMat.uniforms.uTime.value = t;
+      }
+
+      if (state.handFishing) {
+        const moveDist = Math.hypot(camera.position.x - state.handFishStartPos.x, camera.position.z - state.handFishStartPos.z);
+        if (moveDist > 2.6 || state.location !== 'exterior' || state.ridingBike) {
+          cancelHandFishing();
+          showToast('Вы отошли от воды — ловля руками прервана', 'amber');
+        } else {
+          state.handFishTimer += dt;
+          const pct = Math.min(1, state.handFishTimer / 7.0);
+          reelProgressFill.style.width = `${Math.round(pct * 100)}%`;
+          const p = Math.sin(t * 7);
+          armGroup.position.set(0.24 + p * 0.06, -0.40 - Math.abs(p) * 0.05, -0.58);
+          armGroup.rotation.x = -0.35 + p * 0.14;
+          leftArmGroup.position.set(-0.24 - p * 0.06, -0.40 - Math.abs(p) * 0.05, -0.58);
+          leftArmGroup.rotation.x = -0.35 - p * 0.14;
+          if (state.handFishTimer >= 7.0) {
+            cancelHandFishing();
+            state.fishCounts.plotva += 1;
+            _SAVE.save();
+            Sound.catchFish();
+            showToast('Поймана руками: Плотва', 'green');
+            unlockAchievement('ancient_ages');
+            updateHUD();
+          }
+        }
       }
 
       if (bobberGroup.visible) {
