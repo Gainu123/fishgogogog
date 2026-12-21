@@ -266,7 +266,7 @@
   <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-black/80 via-stone-950/75 to-black/90 backdrop-blur-sm">
     <div class="panel-glass rounded-2xl p-8 sm:p-10 max-w-md w-full text-center">
       <div class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-[0.18em] uppercase mb-4">
-        3D Симулятор рыбалки v2.2
+        3D Симулятор рыбалки v2.2.5
       </div>
       <h1 class="text-4xl font-black tracking-tight text-stone-100 mb-2">
         Fish Simulator
@@ -274,7 +274,7 @@
       <p class="text-stone-400 text-sm mb-6">
         Лёша, снасти в гараже. Озеро за двором.
       </p>
-      <div class="text-xs text-stone-300 bg-black/45 rounded-xl p-4 mb-6 text-left space-y-1.5 border border-stone-700/60">
+      <div class="text-xs text-stone-300 bg-black/45 rounded-xl p-4 mb-4 text-left space-y-1.5 border border-stone-700/60">
         <div class="flex justify-between"><span>Передвижение</span><span class="text-amber-300 font-semibold">WASD</span></div>
         <div class="flex justify-between"><span>Осмотр камеры</span><span class="text-amber-300 font-semibold">Мышь</span></div>
         <div class="flex justify-between"><span>Взаимодействие</span><span class="text-amber-300 font-semibold">E</span></div>
@@ -282,6 +282,25 @@
         <div class="flex justify-between"><span>Инвентарь и наживка</span><span class="text-amber-300 font-semibold">O</span></div>
         <div class="flex justify-between"><span>Заброс / Подсечка</span><span class="text-emerald-300 font-semibold">ЛКМ / ПКМ</span></div>
       </div>
+
+      <!-- Performance & Upscaler Toggles -->
+      <div class="text-xs text-stone-200 bg-black/45 rounded-xl p-3.5 mb-5 text-left space-y-2.5 border border-stone-700/60">
+        <label class="flex items-center justify-between cursor-pointer">
+          <div>
+            <div class="font-bold text-amber-200">Оптимизация</div>
+            <div class="text-[10px] text-stone-400">Текстуры ≤1080px, без берёз, дальность и FOV-отсечение</div>
+          </div>
+          <input id="opt-toggle" type="checkbox" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer border-t border-stone-700/50 pt-2">
+          <div>
+            <div class="font-bold text-sky-200">Апскейлер (CS2-стиль)</div>
+            <div class="text-[10px] text-stone-400">Сжимает рендер и растягивает на экран для FPS</div>
+          </div>
+          <input id="upscaler-toggle" type="checkbox" class="w-4 h-4 accent-sky-500 cursor-pointer" />
+        </label>
+      </div>
+
       <button id="play-btn" class="btn-primary w-full py-3.5 rounded-xl text-stone-50 font-bold text-base tracking-wide cursor-pointer">
         ИГРАТЬ
       </button>
@@ -966,7 +985,7 @@
 
     const _v = (() => {
       const _k = ((Math.random() * 9e5) | 0) + 1337;
-      let _a = 0 ^ _k;
+      let _a = 100 ^ _k;
       let _s = ((_a * 31) ^ 0x5a3c) >>> 0;
       const _chk = () => (((_a * 31) ^ 0x5a3c) >>> 0) === _s;
       const _sync = () => {
@@ -1009,7 +1028,7 @@
     })();
 
     const _SAVE = (() => {
-      const _KEY = 'fs3d_s_v3';
+      const _KEY = 'fs3d_s_v4';
       const _SALT = 't0l1k_f1sh_0x9a3e7c';
       const _hash = (str) => {
         let h = 2166136261 >>> 0;
@@ -1159,7 +1178,9 @@
       castAnim: 0,
       castStartPos: new THREE.Vector3(),
       castTargetPos: new THREE.Vector3(),
-      currentInteractable: null
+      currentInteractable: null,
+      optEnabled: false,
+      upscalerEnabled: false
     };
 
     // =========================================================================
@@ -1714,6 +1735,7 @@
     let waterMesh, waterMat, bigWaterMesh, bigWaterMat;
     let bikeObj, bikeSteerPivot, bikeWheelFront, bikeWheelRear, bikeCrankPivot;
     let wormsPickupMesh, jarLidMesh, rodPickupMesh;
+    const birchObjects = [];
     const lakeCenter = { x: 0, z: -26 };
     const bigLakeCenter = { x: 54, z: -48 };
     const canteenCenter = { x: 92, z: -6 };
@@ -2533,10 +2555,12 @@
         crown.position.set(tx, 4.6, tz);
         crown.castShadow = true;
         exteriorGroup.add(trunk, crown);
+        birchObjects.push(trunk, crown);
         addCollider(exteriorColliders, tx - 0.36, tx + 0.36, tz - 0.36, tz + 0.36);
       });
     }
     _SAVE.load();
+    document.getElementById('coin-amount').textContent = String(_v.get());
     buildInterior();
     buildExterior();
     camera.position.set(-2.5, 1.7, -2.5);
@@ -3274,8 +3298,57 @@
       });
     }
 
+    function applyGraphicsSettings() {
+      // 1) Optimization: remove birch trees, clamp view distance, cap textures <= 1080px, strict FOV frustum culling
+      birchObjects.forEach((o) => { o.visible = !state.optEnabled; });
+      camera.far = state.optEnabled ? 95 : 260;
+      camera.updateProjectionMatrix();
+
+      scene.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.frustumCulled = true;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            ['map', 'bumpMap'].forEach((k) => {
+              const tex = m[k];
+              if (tex && tex.image && state.optEnabled) {
+                if (tex.image.width > 1080 || tex.image.height > 1080) {
+                  tex.minFilter = THREE.LinearFilter;
+                  tex.generateMipmaps = false;
+                  tex.needsUpdate = true;
+                }
+                tex.anisotropy = 1;
+              } else if (tex && !state.optEnabled) {
+                tex.anisotropy = maxAniso;
+              }
+            });
+          });
+        }
+      });
+
+      // 2) Upscaler (CS2-style): render at reduced internal resolution and upscale via CSS to full viewport
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const scale = state.upscalerEnabled ? 0.65 : 1.0;
+      const pr = state.upscalerEnabled ? 1 : Math.min(window.devicePixelRatio, 2);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(Math.floor(w * scale), Math.floor(h * scale), false);
+      renderer.domElement.style.width = '100%';
+      renderer.domElement.style.height = '100%';
+      renderer.domElement.style.imageRendering = state.upscalerEnabled ? 'auto' : '';
+      if (composer) composer.setSize(Math.floor(w * scale), Math.floor(h * scale));
+      if (bloomPass) bloomPass.resolution.set(Math.floor(w * scale), Math.floor(h * scale));
+      if (fxaaPass) {
+        fxaaPass.material.uniforms['resolution'].value.set(1 / (Math.floor(w * scale) * pr), 1 / (Math.floor(h * scale) * pr));
+      }
+    }
+
     document.getElementById('play-btn').addEventListener('click', () => {
       Sound.init();
+      state.optEnabled = !!document.getElementById('opt-toggle')?.checked;
+      state.upscalerEnabled = !!document.getElementById('upscaler-toggle')?.checked;
+      applyGraphicsSettings();
       state.started = true;
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
@@ -3470,13 +3543,7 @@
       const h = window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      if (composer) composer.setSize(w, h);
-      if (bloomPass) bloomPass.resolution.set(w, h);
-      if (fxaaPass) {
-        const pr = renderer.getPixelRatio();
-        fxaaPass.material.uniforms['resolution'].value.set(1 / (w * pr), 1 / (h * pr));
-      }
+      applyGraphicsSettings();
     });
 
     function collides(x, z, list) {
